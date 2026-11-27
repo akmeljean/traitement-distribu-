@@ -1,0 +1,285 @@
+services:
+  # 1. Base de données PostgreSQL
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-app_db}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-scripts/postgres/01-init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d app_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app-network
+
+  # 2. Base de données Microsoft SQL Server 2022
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sqlserver
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SQLSERVER_PASSWORD:-YourStrong@Passw0rd}
+      MSSQL_PID: "Developer"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'YourStrong@Passw0rd' -C -Q 'SELECT 1' || /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P 'YourStrong@Passw0rd' -Q 'SELECT 1'"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks:
+      - app-network
+
+  # Conteneur d'initialisation pour SQL Server (création table et données d'exemple)
+  sqlserver-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sqlserver-init
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    volumes:
+      - ./init-scripts/sqlserver/01-init.sql:/init/01-init.sql:ro
+    entrypoint: >
+      /bin/bash -c "
+      echo 'Exécution du script d initialisation SQL Server...' &&
+      (/opt/mssql-tools18/bin/sqlcmd -S sqlserver -U sa -P 'YourStrong@Passw0rd' -C -i /init/01-init.sql || /opt/mssql-tools/bin/sqlcmd -S sqlserver -U sa -P 'YourStrong@Passw0rd' -i /init/01-init.sql) &&
+      echo 'SQL Server initialisé avec succès !'
+      "
+    restart: "no"
+    networks:
+      - app-network
+
+  # 2b. Base de données MariaDB 11
+  mariadb:
+    image: mariadb:11
+    container_name: mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-mariadb_password}
+      MARIADB_DATABASE: ${MARIADB_DATABASE:-app_db}
+      MARIADB_USER: ${MARIADB_USER:-maria_user}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:-mariadb_password}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./init-scripts/mariadb/01-init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -u root -pmariadb_password || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app-network
+
+  # 3. Moteur de requêtes SQL distribué Trino
+  trino:
+    image: trinodb/trino:444
+    container_name: trino
+    restart: unless-stopped
+    init: true
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./trino/etc/catalog:/etc/trino/catalog:ro
+      - trino_metastore_data:/var/lib/trino/metastore
+    depends_on:
+      postgres:
+        condition: service_healthy
+      sqlserver:
+        condition: service_healthy
+      mariadb:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  # 4. Stockage Distribué d'Objets & Blocs Ceph (Reef)
+  ceph:
+    image: quay.io/ceph/demo:latest-reef
+    container_name: ceph
+    restart: unless-stopped
+    environment:
+      MON_IP: 127.0.0.1
+      CEPH_PUBLIC_NETWORK: 0.0.0.0/0
+      RGW_FRONTEND_PORT: 8000
+      CEPH_DEMO_UID: ${CEPH_DEMO_UID:-admin}
+      CEPH_DEMO_ACCESS_KEY: ${CEPH_ACCESS_KEY:-cephadmin}
+      CEPH_DEMO_SECRET_KEY: ${CEPH_SECRET_KEY:-cephpassword}
+      CEPH_DEMO_BUCKET: ${CEPH_BUCKET:-storage-bucket}
+    ports:
+      - "8000:8000"   # Passerelle S3 RADOS Gateway (RGW)
+      - "5000:5000"   # API REST Ceph
+      - "6789:6789"   # Ceph Monitor (MON)
+    volumes:
+      - ceph_data:/var/lib/ceph
+      - ceph_etc:/etc/ceph
+    healthcheck:
+      test: ["CMD-SHELL", "ceph -s || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+    networks:
+      - app-network
+
+  # 4b. Catalogue REST Apache Iceberg Lakehouse
+  iceberg-rest:
+    image: tabulario/iceberg-rest:latest
+    container_name: iceberg-rest
+    restart: unless-stopped
+    ports:
+      - "8181:8181"
+    environment:
+      AWS_ACCESS_KEY_ID: ${CEPH_ACCESS_KEY:-cephadmin}
+      AWS_SECRET_ACCESS_KEY: ${CEPH_SECRET_KEY:-cephpassword}
+      AWS_REGION: us-east-1
+      CATALOG_WAREHOUSE: s3://storage-bucket/iceberg/
+      CATALOG_IO__IMPL: org.apache.iceberg.aws.s3.S3FileIO
+      CATALOG_S3_ENDPOINT: http://ceph:8000
+      CATALOG_S3_PATH__STYLE__ACCESS: "true"
+    depends_on:
+      ceph:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  # 5. Backend Spring Boot (API REST & JDBC)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: backend
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    environment:
+      TRINO_HOST: trino
+      TRINO_PORT: 8080
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-app_db}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres_password}
+      MARIADB_HOST: mariadb
+      MARIADB_PORT: 3306
+      MARIADB_DB: ${MARIADB_DATABASE:-app_db}
+      MARIADB_USER: ${MARIADB_USER:-root}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:-mariadb_password}
+      SQLSERVER_HOST: sqlserver
+      SQLSERVER_PORT: 1433
+      SQLSERVER_DB: ${SQLSERVER_DB:-app_db}
+      SQLSERVER_USER: sa
+      SQLSERVER_PASSWORD: ${SQLSERVER_PASSWORD:-YourStrong@Passw0rd}
+      CEPH_S3_ENDPOINT: http://ceph:8000
+      CEPH_ACCESS_KEY: ${CEPH_ACCESS_KEY:-cephadmin}
+      CEPH_SECRET_KEY: ${CEPH_SECRET_KEY:-cephpassword}
+      CEPH_BUCKET: ${CEPH_BUCKET:-storage-bucket}
+      INGESTION_SERVICE_URL: http://ingestion-service:5005
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis_password}
+      JWT_SECRET: ${JWT_SECRET:-super_secret_jwt_key_data_platform_2026_enterprise_distributed_storage_hmac_sha256}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      sqlserver:
+        condition: service_healthy
+      mariadb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      trino:
+        condition: service_started
+      ingestion-service:
+        condition: service_started
+    networks:
+      - app-network
+
+  # Service d'Ingestion & Pipeline ETL Parquet
+  ingestion-service:
+    build:
+      context: ./scripts
+      dockerfile: Dockerfile
+    container_name: ingestion-service
+    restart: unless-stopped
+    ports:
+      - "5005:5005"
+    environment:
+      SQLSERVER_HOST: sqlserver
+      SQLSERVER_PORT: 1433
+      SQLSERVER_DB: ${SQLSERVER_DB:-app_db}
+      SQLSERVER_USER: sa
+      SQLSERVER_PASSWORD: ${SQLSERVER_PASSWORD:-YourStrong@Passw0rd}
+      CEPH_S3_ENDPOINT: http://ceph:8000
+      CEPH_ACCESS_KEY: ${CEPH_ACCESS_KEY:-cephadmin}
+      CEPH_SECRET_KEY: ${CEPH_SECRET_KEY:-cephpassword}
+      CEPH_BUCKET: ${CEPH_BUCKET:-storage-bucket}
+      TRINO_URL: http://trino:8080/v1/statement
+      DATA_DIR: /app/data
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      ceph:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  # 6. Frontend Angular (servi via Nginx)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: frontend
+    restart: unless-stopped
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend
+    networks:
+      - app-network
+
+  # 7. Cache en mémoire, Révocation de sessions & Verrous distribués Redis
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-redis_password}
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-redis_password}", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  sqlserver_data:
+  mariadb_data:
+  ceph_data:
+  ceph_etc:
+  trino_metastore_data:
+  redis_data:

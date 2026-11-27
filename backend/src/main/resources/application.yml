@@ -1,0 +1,51 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: distributed-storage-backend
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+  data:
+    redis:
+      host: ${REDIS_HOST:redis}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:redis_password}
+      timeout: 3000ms
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:super_secret_jwt_key_data_platform_2026_enterprise_distributed_storage_hmac_sha256}
+    access-token-expiration-ms: ${JWT_ACCESS_EXPIRATION_MS:900000} # 15 minutes
+    refresh-token-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:1800000} # 30 minutes
+  trino:
+    url: jdbc:trino://${TRINO_HOST:trino}:${TRINO_PORT:8080}/
+    user: ${TRINO_USER:admin}
+  postgres:
+    url: jdbc:postgresql://${POSTGRES_HOST:postgres}:${POSTGRES_PORT:5432}/${POSTGRES_DB:app_db}
+    user: ${POSTGRES_USER:postgres}
+    password: ${POSTGRES_PASSWORD:postgres_password}
+  mariadb:
+    url: jdbc:mariadb://${MARIADB_HOST:mariadb}:${MARIADB_PORT:3306}/${MARIADB_DB:app_db}?permitMysqlScheme
+    user: ${MARIADB_USER:root}
+    password: ${MARIADB_PASSWORD:mariadb_password}
+  sqlserver:
+    url: jdbc:sqlserver://${SQLSERVER_HOST:sqlserver}:${SQLSERVER_PORT:1433};databaseName=${SQLSERVER_DB:app_db};encrypt=false;trustServerCertificate=true
+    user: ${SQLSERVER_USER:sa}
+    password: ${SQLSERVER_PASSWORD:YourStrong@Passw0rd}
+  ceph:
+    endpoint: ${CEPH_S3_ENDPOINT:http://ceph:8000}
+    accessKey: ${CEPH_ACCESS_KEY:cephadmin}
+    secretKey: ${CEPH_SECRET_KEY:cephpassword}
+    bucket: ${CEPH_BUCKET:storage-bucket}
+
+ingestion:
+  service:
+    url: ${INGESTION_SERVICE_URL:http://host.docker.internal:5005}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
