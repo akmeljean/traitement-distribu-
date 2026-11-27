@@ -1,0 +1,1299 @@
+[
+  {
+    "job_id": "job_20261126_133148_82a3b9",
+    "table_name": "orders",
+    "batch_size": 10000,
+    "target_bucket": "storage-bucket",
+    "s3_prefix": "datalake/orders",
+    "order_by": "order_id",
+    "partition_by": "ingest_date",
+    "start_time": "2026-11-26T13:31:48.752305",
+    "status": "FAILED",
+    "batches": [],
+    "total_rows": 0,
+    "total_parquet_bytes": 0,
+    "duration_seconds": 0.45,
+    "transformations": {
+      "format": "Apache Parquet (Stockage Orienté Colonnes)",
+      "compression": {
+        "algorithm": "Snappy",
+        "ratio_approx": "~70% de réduction d'espace vs format brut",
+        "description": "Compression par blocs rapide pour requêtage analytique haut débit"
+      },
+      "ordering": {
+        "column": "order_id",
+        "direction": "ASC",
+        "type": "Déterministe (Clé Primaire / Index)",
+        "description": "Assure une lecture sans doublon lors de la pagination et optimise les métadonnées Min/Max de Parquet"
+      },
+      "partitioning": {
+        "strategy": "ingest_date",
+        "type": "Hive Partitioning",
+        "structure": "datalake/orders/ingest_date=<valeur>/part_XXXX.parquet",
+        "description": "Permet le 'Partition Pruning' dans Trino pour éviter de lire tous les fichiers du Data Lake"
+      },
+      "memory_streaming": {
+        "batch_size": 10000,
+        "description": "Extraction paginée en streaming mémoire évitant la saturation de la RAM (Docker 4 Go)"
+      },
+      "columns": [
+        {
+          "column": "order_id",
+          "source_sql_type": "int",
+          "target_parquet_type": "int32",
+          "target_trino_type": "integer",
+          "is_nullable": false,
+          "rule": "Nettoyage chaînes -> Cast Entier signé avec gestion des NULLs"
+        },
+        {
+          "column": "user_id",
+          "source_sql_type": "int",
+          "target_parquet_type": "int32",
+          "target_trino_type": "integer",
+          "is_nullable": false,
+          "rule": "Nettoyage chaînes -> Cast Entier signé avec gestion des NULLs"
+        },
+        {
+          "column": "product_name",
+          "source_sql_type": "varchar",
+          "target_parquet_type": "string",
+          "target_trino_type": "varchar",
+          "is_nullable": false,
+          "rule": "Nettoyage chaînes, encodage UTF-8 et gestion des NULLs"
+        },
+        {
+          "column": "amount",
+          "source_sql_type": "decimal",
+          "target_parquet_type": "double",
+          "target_trino_type": "double",
+          "is_nullable": false,
+          "rule": "Normalisation décimale -> Cast Flottant double précision (float64)"
+        },
+        {
+          "column": "order_date",
+          "source_sql_type": "datetime",
+          "target_parquet_type": "string",
+          "target_trino_type": "varchar",
+          "is_nullable": true,
+          "rule": "Normalisation en chaîne horodatée ISO 8601 (YYYY-MM-DD HH:MM:SS)"
+        }
+      ],
+      "cleaning_rules": [
+        "Conversion systématique des chaînes vides et 'None' en valeurs NULL natives Parquet",
+        "Standardisation des types de données SQL Server vers les types binaires PyArrow",
+        "Formatage universel des dates et heures au standard ISO 8601",
+        "Nettoyage des caractères interdits dans les chemins S3 des partitions Hive",
+        "Création automatique et synchronisation de la table externe dans le catalogue Trino 'ceph.datalake'"
+      ]
+    },
+    "error": "Could not convert Decimal('1899.99') with type decimal.Decimal: tried to convert to double",
+    "end_time": "2026-11-26T13:31:49.201725"
+  },
+  {
+    "job_id": "job_20261126_132723_e05591",
+    "table_name": "orders",
+    "batch_size": 10000,
+    "target_bucket": "storage-bucket",
+    "s3_prefix": "datalake/orders",
+    "order_by": "order_id",
+    "partition_by": "ingest_date",
+    "start_time": "2026-11-26T13:27:23.114039",
+    "status": "FAILED",
+    "batches": [],
+    "total_rows": 0,
+    "total_parquet_bytes": 0,
+    "duration_seconds": 3.64,
+    "transformations": {
+      "format": "Apache Parquet (Stockage Orienté Colonnes)",
+      "compression": {
+        "algorithm": "Snappy",
+        "ratio_approx": "~70% de réduction d'espace vs format brut",
+        "description": "Compression par blocs rapide pour requêtage analytique haut débit"
+      },
+      "ordering": {
+        "column": "order_id",
+        "direction": "ASC",
+        "type": "Déterministe (Clé Primaire / Index)",
+        "description": "Assure une lecture sans doublon lors de la pagination et optimise les métadonnées Min/Max de Parquet"
+      },
+      "partitioning": {
+        "strategy": "ingest_date",
+        "type": "Hive Partitioning",
+        "structure": "datalake/orders/ingest_date=<valeur>/part_XXXX.parquet",
+        "description": "Permet le 'Partition Pruning' dans Trino pour éviter de lire tous les fichiers du Data Lake"
+      },
+      "memory_streaming": {
+        "batch_size": 10000,
+        "description": "Extraction paginée en streaming mémoire évitant la saturation de la RAM (Docker 4 Go)"
+      },
+      "columns": [
+        {
+          "column": "order_id",
+          "source_sql_type": "int",
+          "target_parquet_type": "int32",
+          "target_trino_type": "integer",
+          "is_nullable": false,
+          "rule": "Nettoyage chaînes -> Cast Entier signé avec gestion des NULLs"
+        },
+        {
+          "column": "user_id",
+          "source_sql_type": "int",
+          "target_parquet_type": "int32",
+          "target_trino_type": "integer",
+          "is_nullable": false,
+          "rule": "Nettoyage chaînes -> Cast Entier signé avec gestion des NULLs"
+        },
+        {
+          "column": "product_name",
+          "source_sql_type": "varchar",
+          "target_parquet_type": "string",
+          "target_trino_type": "varchar",
+          "is_nullable": false,
+          "rule": "Nettoyage chaînes, encodage UTF-8 et gestion des NULLs"
+        },
+        {
+          "column": "amount",
+          "source_sql_type": "decimal",
+          "target_parquet_type": "double",
+          "target_trino_type": "double",
+          "is_nullable": false,
+          "rule": "Normalisation décimale -> Cast Flottant double précision (float64)"
+        },
+        {
+          "column": "order_date",
+          "source_sql_type": "datetime",
+          "target_parquet_type": "string",
+          "target_trino_type": "varchar",
+          "is_nullable": true,
+          "rule": "Normalisation en chaîne horodatée ISO 8601 (YYYY-MM-DD HH:MM:SS)"
+        }
+      ],
+      "cleaning_rules": [
+        "Conversion systématique des chaînes vides et 'None' en valeurs NULL natives Parquet",
+        "Standardisation des types de données SQL Server vers les types binaires PyArrow",
+        "Formatage universel des dates et heures au standard ISO 8601",
+        "Nettoyage des caractères interdits dans les chemins S3 des partitions Hive",
+        "Création automatique et synchronisation de la table externe dans le catalogue Trino 'ceph.datalake'"
+      ]
+    },
+    "error": "Could not convert Decimal('1899.99') with type decimal.Decimal: tried to convert to double",
+    "end_time": "2026-11-26T13:27:26.748689"
+  },
+  {
+    "job_id": "job_20261122_044923_dba482",
+    "table_name": "olist_orders",
+    "batch_size": 20000,
+    "target_bucket": "storage-bucket",
+    "s3_prefix": "datalake/olist_orders",
+    "order_by": "order_id",
+    "partition_by": "order_status",
+    "start_time": "2026-11-22T04:49:23.587523",
+    "status": "SUCCESS",
+    "batches": [
+      {
+        "part": 1,
+        "rows": 19395,
+        "partition": "order_status=delivered",
+        "s3_key": "datalake/olist_orders/order_status=delivered/part_0001.parquet",
+        "size_bytes": 2202053,
+        "duration_seconds": 38.25
+      },
+      {
+        "part": 1,
+        "rows": 139,
+        "partition": "order_status=unavailable",
+        "s3_key": "datalake/olist_orders/order_status=unavailable/part_0001.parquet",
+        "size_bytes": 16749,
+        "duration_seconds": 39.08
+      },
+      {
+        "part": 1,
+        "rows": 215,
+        "partition": "order_status=shipped",
+        "s3_key": "datalake/olist_orders/order_status=shipped/part_0001.parquet",
+        "size_bytes": 26813,
+        "duration_seconds": 39.61
+      },
+      {
+        "part": 1,
+        "rows": 129,
+        "partition": "order_status=canceled",
+        "s3_key": "datalake/olist_orders/order_status=canceled/part_0001.parquet",
+        "size_bytes": 15894,
+        "duration_seconds": 43.36
+      },
+      {
+        "part": 1,
+        "rows": 63,
+        "partition": "order_status=invoiced",
+        "s3_key": "datalake/olist_orders/order_status=invoiced/part_0001.parquet",
+        "size_bytes": 9325,
+        "duration_seconds": 43.94
+      },
+      {
+        "part": 1,
+        "rows": 58,
+        "partition": "order_status=processing",
+        "s3_key": "datalake/olist_orders/order_status=processing/part_0001.parquet",
+        "size_bytes": 8857,
+        "duration_seconds": 44.48
+      },
+      {
+        "part": 1,
+        "rows": 1,
+        "partition": "order_status=approved",
+        "s3_key": "datalake/olist_orders/order_status=approved/part_0001.parquet",
+        "size_bytes": 2884,
+        "duration_seconds": 46.88
+      },
+      {
+        "part": 2,
+        "rows": 19399,
+        "partition": "order_status=delivered",
+        "s3_key": "datalake/olist_orders/order_status=delivered/part_0002.parquet",
+        "size_bytes": 2203738,
+        "duration_seconds": 42.94
+      },
+      {
+        "part": 2,
+        "rows": 62,
+        "partition": "order_status=invoiced",
+        "s3_key": "datalake/olist_orders/order_status=invoiced/part_0002.parquet",
+        "size_bytes": 9254,
+        "duration_seconds": 43.04
+      },
+      {
+        "part": 2,
+        "rows": 117,
+        "partition": "order_status=unavailable",
+        "s3_key": "datalake/olist_orders/order_status=unavailable/part_0002.parquet",
+        "size_bytes": 14539,
+        "duration_seconds": 43.13
+      },
+      {
+        "part": 2,
+        "rows": 138,
+        "partition": "order_status=canceled",
+        "s3_key": "datalake/olist_orders/order_status=canceled/part_0002.parquet",
+        "size_bytes": 16761,
+        "duration_seconds": 43.24
+      },
+      {
+        "part": 2,
+        "rows": 223,
+        "partition": "order_status=shipped",
+        "s3_key": "datalake/olist_orders/order_status=shipped/part_0002.parquet",
+        "size_bytes": 27529,
+        "duration_seconds": 43.36
+      },
+      {
+        "part": 2,
+        "rows": 60,
+        "partition": "order_status=processing",
+        "s3_key": "datalake/olist_orders/order_status=processing/part_0002.parquet",
+        "size_bytes": 9095,
+        "duration_seconds": 43.44
+      },
+      {
+        "part": 2,
+        "rows": 1,
+        "partition": "order_status=created",
+        "s3_key": "datalake/olist_orders/order_status=created/part_0002.parquet",
+        "size_bytes": 2763,
+        "duration_seconds": 43.51
+      },
+      {
+        "part": 3,
+        "rows": 19411,
+        "partition": "order_status=delivered",
+        "s3_key": "datalake/olist_orders/order_status=delivered/part_0003.parquet",
+        "size_bytes": 2204583,
+        "duration_seconds": 1.03
+      },
+      {
+        "part": 3,
+        "rows": 131,
+        "partition": "order_status=canceled",
+        "s3_key": "datalake/olist_orders/order_status=canceled/part_0003.parquet",
+        "size_bytes": 16300,
+        "duration_seconds": 1.12
+      },
+      {
+        "part": 3,
+        "rows": 216,
+        "partition": "order_status=shipped",
+        "s3_key": "datalake/olist_orders/order_status=shipped/part_0003.parquet",
+        "size_bytes": 26766,
+        "duration_seconds": 1.23
+      },
+      {
+        "part": 3,
+        "rows": 57,
+        "partition": "order_status=invoiced",
+        "s3_key": "datalake/olist_orders/order_status=invoiced/part_0003.parquet",
+        "size_bytes": 8733,
+        "duration_seconds": 1.31
+      },
+      {
+        "part": 3,
+        "rows": 116,
+        "partition": "order_status=unavailable",
+        "s3_key": "datalake/olist_orders/order_status=unavailable/part_0003.parquet",
+        "size_bytes": 14518,
+        "duration_seconds": 1.4
+      },
+      {
+        "part": 3,
+        "rows": 67,
+        "partition": "order_status=processing",
+        "s3_key": "datalake/olist_orders/order_status=processing/part_0003.parquet",
+        "size_bytes": 9869,
+        "duration_seconds": 1.5
+      },
+      {
+        "part": 3,
+        "rows": 2,
+        "partition": "order_status=created",
+        "s3_key": "datalake/olist_orders/order_status=created/part_0003.parquet",
+        "size_bytes": 2869,
+        "duration_seconds": 1.56
+      },
+      {
+        "part": 4,
+        "rows": 19424,
+        "partition": "order_status=delivered",
+        "s3_key": "datalake/olist_orders/order_status=delivered/part_0004.parquet",
+        "size_bytes": 2205680,
+        "duration_seconds": 0.97
+      },
+      {
+        "part": 4,
+        "rows": 220,
+        "partition": "order_status=shipped",
+        "s3_key": "datalake/olist_orders/order_status=shipped/part_0004.parquet",
+        "size_bytes": 27281,
+        "duration_seconds": 1.08
+      },
+      {
+        "part": 4,
+        "rows": 122,
+        "partition": "order_status=unavailable",
+        "s3_key": "datalake/olist_orders/order_status=unavailable/part_0004.parquet",
+        "size_bytes": 15087,
+        "duration_seconds": 1.15
+      },
+      {
+        "part": 4,
+        "rows": 116,
+        "partition": "order_status=canceled",
+        "s3_key": "datalake/olist_orders/order_status=canceled/part_0004.parquet",
+        "size_bytes": 14530,
+        "duration_seconds": 1.2
+      },
+      {
+        "part": 4,
+        "rows": 45,
+        "partition": "order_status=processing",
+        "s3_key": "datalake/olist_orders/order_status=processing/part_0004.parquet",
+        "size_bytes": 7542,
+        "duration_seconds": 1.26
+      },
+      {
+        "part": 4,
+        "rows": 71,
+        "partition": "order_status=invoiced",
+        "s3_key": "datalake/olist_orders/order_status=invoiced/part_0004.parquet",
+        "size_bytes": 10236,
+        "duration_seconds": 1.32
+      },
+      {
+        "part": 4,
+        "rows": 1,
+        "partition": "order_status=approved",
+        "s3_key": "datalake/olist_orders/order_status=approved/part_0004.parquet",
+        "size_bytes": 2884,
+        "duration_seconds": 1.39
+      },
+      {
+        "part": 4,
+        "rows": 1,
+        "partition": "order_status=created",
+        "s3_key": "datalake/olist_orders/order_status=created/part_0004.parquet",
+        "size_bytes": 2763,
+        "duration_seconds": 1.45
+      },
+      {
+        "part": 5,
+        "rows": 18849,
+        "partition": "order_status=delivered",
+        "s3_key": "datalake/olist_orders/order_status=delivered/part_0005.parquet",
+        "size_bytes": 2141568,
+        "duration_seconds": 1.0
+      },
+      {
+        "part": 5,
+        "rows": 115,
+        "partition": "order_status=unavailable",
+        "s3_key": "datalake/olist_orders/order_status=unavailable/part_0005.parquet",
+        "size_bytes": 14432,
+        "duration_seconds": 1.08
+      },
+      {
+        "part": 5,
+        "rows": 233,
+        "partition": "order_status=shipped",
+        "s3_key": "datalake/olist_orders/order_status=shipped/part_0005.parquet",
+        "size_bytes": 28584,
+        "duration_seconds": 1.19
+      },
+      {
+        "part": 5,
+        "rows": 111,
+        "partition": "order_status=canceled",
+        "s3_key": "datalake/olist_orders/order_status=canceled/part_0005.parquet",
+        "size_bytes": 14301,
+        "duration_seconds": 1.28
+      },
+      {
+        "part": 5,
+        "rows": 61,
+        "partition": "order_status=invoiced",
+        "s3_key": "datalake/olist_orders/order_status=invoiced/part_0005.parquet",
+        "size_bytes": 9182,
+        "duration_seconds": 1.38
+      },
+      {
+        "part": 5,
+        "rows": 71,
+        "partition": "order_status=processing",
+        "s3_key": "datalake/olist_orders/order_status=processing/part_0005.parquet",
+        "size_bytes": 10158,
+        "duration_seconds": 2.9
+      },
+      {
+        "part": 5,
+        "rows": 1,
+        "partition": "order_status=created",
+        "s3_key": "datalake/olist_orders/order_status=created/part_0005.parquet",
+        "size_bytes": 2763,
+        "duration_seconds": 3.02
+      }
+    ],
+    "total_rows": 99441,
+    "total_parquet_bytes": 11356883,
+    "duration_seconds": 96.64,
+    "end_time": "2026-11-22T04:51:00.224715",
+    "transformations": {
+      "format": "Apache Parquet (Stockage Orienté Colonnes)",
+      "compression": {
+        "algorithm": "Snappy",
+        "ratio_approx": "~70% de réduction d espace vs format brut",
+        "description": "Compression par blocs rapide pour requêtage analytique haut débit"
+      },
+      "ordering": {
+        "column": "order_id",
+        "direction": "ASC",
+        "type": "Déterministe (Clé Primaire / Index)",
+        "description": "Assure une lecture sans doublon lors de la pagination et optimise les métadonnées Min/Max de Parquet"
+      },
+      "partitioning": {
+        "strategy": "order_status",
+        "type": "Hive Partitioning",
+        "structure": "datalake/olist_orders/order_status=<valeur>/part_XXXX.parquet",
+        "description": "Permet le Partition Pruning dans Trino pour éviter de lire tous les fichiers du Data Lake"
+      },
+      "memory_streaming": {
+        "batch_size": 20000,
+        "description": "Extraction paginée en streaming mémoire évitant la saturation de la RAM (Docker 4 Go)"
+      },
+      "columns": [
+        {
+          "column": "order_id",
+          "source_sql_type": "varchar",
+          "target_parquet_type": "string",
+          "target_trino_type": "varchar",
+          "is_nullable": true,
+          "rule": "Cast vers string avec gestion des NULLs"
+        },
+        {
+          "column": "customer_id",
+          "source_sql_type": "varchar",
+          "target_parquet_type": "string",
+          "target_trino_type": "varchar",
+          "is_nullable": true,
+          "rule": "Cast vers string avec gestion des NULLs"
+        },
+        {
+          "column": "order_status",
+          "source_sql_type": "varchar",
+          "target_parquet_type": "string",
+          "target_trino_type": "varchar",
+          "is_nullable": true,
+          "rule": "Cast vers string avec gestion des NULLs"
+        },
+        {
+          "column": "order_purchase_timestamp",
+          "source_sql_type": "varchar",
+          "target_parquet_type": "string",
+          "target_trino_type": "varchar",
+          "is_nullable": true,
+          "rule": "Cast vers string avec gestion des NULLs"
+        },
+        {
+          "column": "order_approved_at",
+          "source_sql_type": "varchar",
+          "target_parquet_type": "string",
+          "target_trino_type": "varchar",
+          "is_nullable": true,
+          "rule": "Cast vers string avec gestion des NULLs"
+        },
+        {
+          "column": "order_delivered_carrier_date",
+          "source_sql_type": "varchar",
+          "target_parquet_type": "string",
+          "target_trino_type": "varchar",
+          "is_nullable": true,
+          "rule": "Cast vers string avec gestion des NULLs"
+        },
+        {
+          "column": "order_delivered_customer_date",
+          "source_sql_type": "varchar",
+          "target_parquet_type": "string",
+          "target_trino_type": "varchar",
+          "is_nullable": true,
+          "rule": "Cast vers string avec gestion des NULLs"
+        },
+        {
+          "column": "order_estimated_delivery_date",
+          "source_sql_type": "varchar",
+          "target_parquet_type": "string",
+          "target_trino_type": "varchar",
+          "is_nullable": true,
+          "rule": "Cast vers string avec gestion des NULLs"
+        }
+      ],
+      "cleaning_rules": [
+        "Conversion systématique des chaînes vides et None en valeurs NULL natives Parquet",
+        "Standardisation des types de données SQL Server vers les types binaires PyArrow",
+        "Formatage universel des dates et heures au standard ISO 8601",
+        "Nettoyage des caractères interdits dans les chemins S3 des partitions Hive",
+        "Création automatique et synchronisation de la table externe dans le catalogue Trino ceph.datalake"
+      ]
+    }
+  },
+  {
+    "job_id": "job_20261122_044841_7b0516",
+    "table_name": "orders",
+    "batch_size": 1000,
+    "target_bucket": "storage-bucket",
+    "s3_prefix": "datalake/orders",
+    "order_by": "order_id",
+    "partition_by": "ingest_date",
+    "start_time": "2026-11-22T04:48:41.426702",
+    "status": "FAILED",
+    "batches": [],
+    "total_rows": 0,
+    "total_parquet_bytes": 0,
+    "duration_seconds": 0.12,
+    "error": "Could not convert Decimal('1899.99') with type decimal.Decimal: tried to convert to double",
+    "end_time": "2026-11-22T04:48:41.547961",
+    "transformations": {
+      "format": "Apache Parquet (Stockage Orienté Colonnes)",
+      "compression": {
+        "algorithm": "Snappy",
+        "ratio_approx": "~70% de réduction d espace vs format brut",
+        "description": "Compression par blocs rapide pour requêtage analytique haut débit"
+      },
+      "ordering": {
+        "column": "order_id",
+        "direction": "ASC",
+        "type": "Déterministe (Clé Primaire / Index)",
+        "description": "Assure une lecture sans doublon lors de la pagination et optimise les métadonnées Min/Max de Parquet"
+      },
+      "partitioning": {
+        "strategy": "ingest_date",
+        "type": "Hive Partitioning",
+        "structure": "datalake/orders/ingest_date=<valeur>/part_XXXX.parquet",
+        "description": "Permet le Partition Pruning dans Trino pour éviter de lire tous les fichiers du Data Lake"
+      },
+      "memory_streaming": {
+        "batch_size": 1000,
+        "description": "Extraction paginée en streaming mémoire évitant la saturation de la RAM (Docker 4 Go)"
+      },
+      "columns": [
+        {
+          "column": "order_id",
+          "source_sql_type": "int",
+          "target_parquet_type": "int32",
+          "target_trino_type": "integer",
+          "is_nullable": false,
+          "rule": "Cast vers int32 avec gestion des NULLs"
+        },
+        {
+          "column": "user_id",
+          "source_sql_type": "int",
+          "target_parquet_type": "int32",
+          "target_trino_type": "integer",
+          "is_nullable": false,
+          "rule": "Cast vers int32 avec gestion des NULLs"
+        },
+        {
+          "column": "product_name",
+          "source_sql_type": "varchar",
+          "target_parquet_type": "string",
+          "target_trino_type": "varchar",
+          "is_nullable": false,
+          "rule": "Cast vers string avec gestion des NULLs"
+        },
+        {
+          "column": "amount",
+          "source_sql_type": "decimal",
+          "target_parquet_type": "double",
+          "target_trino_type": "double",
+          "is_nullable": false,
+          "rule": "Cast vers double avec gestion des NULLs"
+        },
+        {
+          "column": "order_date",
+          "source_sql_type": "datetime",
+          "target_parquet_type": "string",
+          "target_trino_type": "varchar",
+          "is_nullable": true,
+          "rule": "Cast vers string avec gestion des NULLs"
+        }
+      ],
+      "cleaning_rules": [
+        "Conversion systématique des chaînes vides et None en valeurs NULL natives Parquet",
+        "Standardisation des types de données SQL Server vers les types binaires PyArrow",
+        "Formatage universel des dates et heures au standard ISO 8601",
+        "Nettoyage des caractères interdits dans les chemins S3 des partitions Hive",
+        "Création automatique et synchronisation de la table externe dans le catalogue Trino ceph.datalake"
+      ]
+    }
+  },
+  {
+    "job_id": "job_20261122_044810_4ea877",
+    "table_name": "olist_products",
+    "batch_size": 10000,
+    "target_bucket": "storage-bucket",
+    "s3_prefix": "datalake/olist_products",
+    "order_by": "product_id",
+    "partition_by": "ingest_date",
+    "start_time": "2026-11-22T04:48:10.833652",
+    "status": "SUCCESS",
+    "batches": [
+      {
+        "part": 1,
+        "rows": 10000,
+        "partition": "ingest_date=2026-11-22",
+        "s3_key": "datalake/olist_products/ingest_date=2026-11-22/part_0001.parquet",
+        "size_bytes": 422848,
+        "duration_seconds": 2.17
+      },
+      {
+        "part": 2,
+        "rows": 10000,
+        "partition": "ingest_date=2026-11-22",
+        "s3_key": "datalake/olist_products/ingest_date=2026-11-22/part_0002.parquet",
+        "size_bytes": 423238,
+        "duration_seconds": 0.28
+      },
+      {
+        "part": 3,
+        "rows": 10000,
+        "partition": "ingest_date=2026-11-22",
+        "s3_key": "datalake/olist_products/ingest_date=2026-11-22/part_0003.parquet",
+        "size_bytes": 423745,
+        "duration_seconds": 0.48
+      },
+      {
+        "part": 4,
+        "rows": 2951,
+        "partition": "ingest_date=2026-11-22",
+        "s3_key": "datalake/olist_products/ingest_date=2026-11-22/part_0004.parquet",
+        "size_bytes": 130732,
+        "duration_seconds": 0.42
+      }
+    ],
+    "total_rows": 32951,
+    "total_parquet_bytes": 1400563,
+    "duration_seconds": 5.72,
+    "end_time": "2026-11-22T04:48:16.550790",
+    "transformations": {
+      "format": "Apache Parquet (Stockage Orienté Colonnes)",
+      "compression": {
+        "algorithm": "Snappy",
+        "ratio_approx": "~70% de réduction d espace vs format brut",
+        "description": "Compression par blocs rapide pour requêtage analytique haut débit"
+      },
+      "ordering": {
+        "column": "product_id",
+        "direction": "ASC",
+        "type": "Déterministe (Clé Primaire / Index)",
+        "description": "Assure une lecture sans doublon lors de la pagination et optimise les métadonnées Min/Max de Parquet"
+      },
+      "partitioning": {
+        "strategy": "ingest_date",
+        "type": "Hive Partitioning",
+        "structure": "datalake/olist_products/ingest_date=<valeur>/part_XXXX.parquet",
+        "description": "Permet le Partition Pruning dans Trino pour éviter de lire tous les fichiers du Data Lake"
+      },
+      "memory_streaming": {
+        "batch_size": 10000,
+        "description": "Extraction paginée en streaming mémoire évitant la saturation de la RAM (Docker 4 Go)"
+      },
+      "columns": [
+        {
+          "column": "product_id",
+          "source_sql_type": "varchar",
+          "target_parquet_type": "string",
+          "target_trino_type": "varchar",
+          "is_nullable": true,
+          "rule": "Cast vers string avec gestion des NULLs"
+        },
+        {
+          "column": "product_category_name",
+          "source_sql_type": "nvarchar",
+          "target_parquet_type": "string",
+          "target_trino_type": "varchar",
+          "is_nullable": true,
+          "rule": "Cast vers string avec gestion des NULLs"
+        },
+        {
+          "column": "product_name_lenght",
+          "source_sql_type": "int",
+          "target_parquet_type": "int32",
+          "target_trino_type": "integer",
+          "is_nullable": true,
+          "rule": "Cast vers int32 avec gestion des NULLs"
+        },
+        {
+          "column": "product_description_lenght",
+          "source_sql_type": "int",
+          "target_parquet_type": "int32",
+          "target_trino_type": "integer",
+          "is_nullable": true,
+          "rule": "Cast vers int32 avec gestion des NULLs"
+        },
+        {
+          "column": "product_photos_qty",
+          "source_sql_type": "int",
+          "target_parquet_type": "int32",
+          "target_trino_type": "integer",
+          "is_nullable": true,
+          "rule": "Cast vers int32 avec gestion des NULLs"
+        },
+        {
+          "column": "product_weight_g",
+          "source_sql_type": "int",
+          "target_parquet_type": "int32",
+          "target_trino_type": "integer",
+          "is_nullable": true,
+          "rule": "Cast vers int32 avec gestion des NULLs"
+        },
+        {
+          "column": "product_length_cm",
+          "source_sql_type": "int",
+          "target_parquet_type": "int32",
+          "target_trino_type": "integer",
+          "is_nullable": true,
+          "rule": "Cast vers int32 avec gestion des NULLs"
+        },
+        {
+          "column": "product_height_cm",
+          "source_sql_type": "int",
+          "target_parquet_type": "int32",
+          "target_trino_type": "integer",
+          "is_nullable": true,
+          "rule": "Cast vers int32 avec gestion des NULLs"
+        },
+        {
+          "column": "product_width_cm",
+          "source_sql_type": "int",
+          "target_parquet_type": "int32",
+          "target_trino_type": "integer",
+          "is_nullable": true,
+          "rule": "Cast vers int32 avec gestion des NULLs"
+        }
+      ],
+      "cleaning_rules": [
+        "Conversion systématique des chaînes vides et None en valeurs NULL natives Parquet",
+        "Standardisation des types de données SQL Server vers les types binaires PyArrow",
+        "Formatage universel des dates et heures au standard ISO 8601",
+        "Nettoyage des caractères interdits dans les chemins S3 des partitions Hive",
+        "Création automatique et synchronisation de la table externe dans le catalogue Trino ceph.datalake"
+      ]
+    }
+  },
+  {
+    "job_id": "job_20261120_143201_e86cac",
+    "table_name": "olist_order_payments",
+    "batch_size": 10000,
+    "target_bucket": "storage-bucket",
+    "s3_prefix": "datalake/olist_order_payments",
+    "start_time": "2026-11-20T14:32:01.989250",
+    "status": "SUCCESS",
+    "batches": [
+      {
+        "part": 1,
+        "rows": 10000,
+        "s3_key": "datalake/olist_order_payments/part_0001.parquet",
+        "size_bytes": 400058,
+        "duration_seconds": 0.66
+      },
+      {
+        "part": 2,
+        "rows": 10000,
+        "s3_key": "datalake/olist_order_payments/part_0002.parquet",
+        "size_bytes": 399754,
+        "duration_seconds": 0.53
+      },
+      {
+        "part": 3,
+        "rows": 10000,
+        "s3_key": "datalake/olist_order_payments/part_0003.parquet",
+        "size_bytes": 400013,
+        "duration_seconds": 0.33
+      },
+      {
+        "part": 4,
+        "rows": 10000,
+        "s3_key": "datalake/olist_order_payments/part_0004.parquet",
+        "size_bytes": 399700,
+        "duration_seconds": 0.7
+      },
+      {
+        "part": 5,
+        "rows": 10000,
+        "s3_key": "datalake/olist_order_payments/part_0005.parquet",
+        "size_bytes": 399971,
+        "duration_seconds": 0.82
+      },
+      {
+        "part": 6,
+        "rows": 10000,
+        "s3_key": "datalake/olist_order_payments/part_0006.parquet",
+        "size_bytes": 400341,
+        "duration_seconds": 0.47
+      },
+      {
+        "part": 7,
+        "rows": 10000,
+        "s3_key": "datalake/olist_order_payments/part_0007.parquet",
+        "size_bytes": 400307,
+        "duration_seconds": 0.61
+      },
+      {
+        "part": 8,
+        "rows": 10000,
+        "s3_key": "datalake/olist_order_payments/part_0008.parquet",
+        "size_bytes": 399963,
+        "duration_seconds": 0.33
+      },
+      {
+        "part": 9,
+        "rows": 10000,
+        "s3_key": "datalake/olist_order_payments/part_0009.parquet",
+        "size_bytes": 399676,
+        "duration_seconds": 0.33
+      },
+      {
+        "part": 10,
+        "rows": 10000,
+        "s3_key": "datalake/olist_order_payments/part_0010.parquet",
+        "size_bytes": 401224,
+        "duration_seconds": 0.57
+      },
+      {
+        "part": 11,
+        "rows": 3886,
+        "s3_key": "datalake/olist_order_payments/part_0011.parquet",
+        "size_bytes": 157832,
+        "duration_seconds": 0.33
+      }
+    ],
+    "total_rows": 103886,
+    "total_parquet_bytes": 4158839,
+    "duration_seconds": 6.17,
+    "end_time": "2026-11-20T14:32:08.156619",
+    "transformations": {
+      "format": "Apache Parquet (Stockage Orienté Colonnes)",
+      "compression": {
+        "algorithm": "Snappy",
+        "ratio_approx": "~70% de réduction d espace vs format brut",
+        "description": "Compression par blocs rapide pour requêtage analytique haut débit"
+      },
+      "ordering": {
+        "column": "order_id",
+        "direction": "ASC",
+        "type": "Déterministe (Clé Primaire / Index)",
+        "description": "Assure une lecture sans doublon lors de la pagination et optimise les métadonnées Min/Max de Parquet"
+      },
+      "partitioning": {
+        "strategy": "ingest_date",
+        "type": "Hive Partitioning",
+        "structure": "datalake/olist_order_payments/ingest_date=<valeur>/part_XXXX.parquet",
+        "description": "Permet le Partition Pruning dans Trino pour éviter de lire tous les fichiers du Data Lake"
+      },
+      "memory_streaming": {
+        "batch_size": 10000,
+        "description": "Extraction paginée en streaming mémoire évitant la saturation de la RAM (Docker 4 Go)"
+      },
+      "columns": [
+        {
+          "column": "order_id",
+          "source_sql_type": "varchar",
+          "target_parquet_type": "string",
+          "target_trino_type": "varchar",
+          "is_nullable": true,
+          "rule": "Cast vers string avec gestion des NULLs"
+        },
+        {
+          "column": "payment_sequential",
+          "source_sql_type": "int",
+          "target_parquet_type": "int32",
+          "target_trino_type": "integer",
+          "is_nullable": true,
+          "rule": "Cast vers int32 avec gestion des NULLs"
+        },
+        {
+          "column": "payment_type",
+          "source_sql_type": "varchar",
+          "target_parquet_type": "string",
+          "target_trino_type": "varchar",
+          "is_nullable": true,
+          "rule": "Cast vers string avec gestion des NULLs"
+        },
+        {
+          "column": "payment_installments",
+          "source_sql_type": "int",
+          "target_parquet_type": "int32",
+          "target_trino_type": "integer",
+          "is_nullable": true,
+          "rule": "Cast vers int32 avec gestion des NULLs"
+        },
+        {
+          "column": "payment_value",
+          "source_sql_type": "float",
+          "target_parquet_type": "double",
+          "target_trino_type": "double",
+          "is_nullable": true,
+          "rule": "Cast vers double avec gestion des NULLs"
+        }
+      ],
+      "cleaning_rules": [
+        "Conversion systématique des chaînes vides et None en valeurs NULL natives Parquet",
+        "Standardisation des types de données SQL Server vers les types binaires PyArrow",
+        "Formatage universel des dates et heures au standard ISO 8601",
+        "Nettoyage des caractères interdits dans les chemins S3 des partitions Hive",
+        "Création automatique et synchronisation de la table externe dans le catalogue Trino ceph.datalake"
+      ]
+    }
+  },
+  {
+    "job_id": "job_20261120_141116_dab66e",
+    "table_name": "olist_customers",
+    "batch_size": 10000,
+    "target_bucket": "storage-bucket",
+    "s3_prefix": "datalake/olist_customers",
+    "start_time": "2026-11-20T14:11:16.323521",
+    "status": "SUCCESS",
+    "batches": [
+      {
+        "part": 1,
+        "rows": 10000,
+        "s3_key": "datalake/olist_customers/part_0001.parquet",
+        "size_bytes": 756168,
+        "duration_seconds": 0.56
+      },
+      {
+        "part": 2,
+        "rows": 10000,
+        "s3_key": "datalake/olist_customers/part_0002.parquet",
+        "size_bytes": 756599,
+        "duration_seconds": 0.31
+      },
+      {
+        "part": 3,
+        "rows": 10000,
+        "s3_key": "datalake/olist_customers/part_0003.parquet",
+        "size_bytes": 756508,
+        "duration_seconds": 0.28
+      },
+      {
+        "part": 4,
+        "rows": 10000,
+        "s3_key": "datalake/olist_customers/part_0004.parquet",
+        "size_bytes": 755796,
+        "duration_seconds": 0.41
+      },
+      {
+        "part": 5,
+        "rows": 10000,
+        "s3_key": "datalake/olist_customers/part_0005.parquet",
+        "size_bytes": 756659,
+        "duration_seconds": 0.32
+      },
+      {
+        "part": 6,
+        "rows": 10000,
+        "s3_key": "datalake/olist_customers/part_0006.parquet",
+        "size_bytes": 756233,
+        "duration_seconds": 0.27
+      },
+      {
+        "part": 7,
+        "rows": 10000,
+        "s3_key": "datalake/olist_customers/part_0007.parquet",
+        "size_bytes": 757236,
+        "duration_seconds": 0.35
+      },
+      {
+        "part": 8,
+        "rows": 10000,
+        "s3_key": "datalake/olist_customers/part_0008.parquet",
+        "size_bytes": 755905,
+        "duration_seconds": 0.36
+      },
+      {
+        "part": 9,
+        "rows": 10000,
+        "s3_key": "datalake/olist_customers/part_0009.parquet",
+        "size_bytes": 756575,
+        "duration_seconds": 0.24
+      },
+      {
+        "part": 10,
+        "rows": 9441,
+        "s3_key": "datalake/olist_customers/part_0010.parquet",
+        "size_bytes": 714921,
+        "duration_seconds": 0.38
+      }
+    ],
+    "total_rows": 99441,
+    "total_parquet_bytes": 7522600,
+    "duration_seconds": 4.85,
+    "end_time": "2026-11-20T14:11:21.170938",
+    "transformations": {
+      "format": "Apache Parquet (Stockage Orienté Colonnes)",
+      "compression": {
+        "algorithm": "Snappy",
+        "ratio_approx": "~70% de réduction d espace vs format brut",
+        "description": "Compression par blocs rapide pour requêtage analytique haut débit"
+      },
+      "ordering": {
+        "column": "order_id",
+        "direction": "ASC",
+        "type": "Déterministe (Clé Primaire / Index)",
+        "description": "Assure une lecture sans doublon lors de la pagination et optimise les métadonnées Min/Max de Parquet"
+      },
+      "partitioning": {
+        "strategy": "ingest_date",
+        "type": "Hive Partitioning",
+        "structure": "datalake/olist_customers/ingest_date=<valeur>/part_XXXX.parquet",
+        "description": "Permet le Partition Pruning dans Trino pour éviter de lire tous les fichiers du Data Lake"
+      },
+      "memory_streaming": {
+        "batch_size": 10000,
+        "description": "Extraction paginée en streaming mémoire évitant la saturation de la RAM (Docker 4 Go)"
+      },
+      "columns": [
+        {
+          "column": "customer_id",
+          "source_sql_type": "varchar",
+          "target_parquet_type": "string",
+          "target_trino_type": "varchar",
+          "is_nullable": true,
+          "rule": "Cast vers string avec gestion des NULLs"
+        },
+        {
+          "column": "customer_unique_id",
+          "source_sql_type": "varchar",
+          "target_parquet_type": "string",
+          "target_trino_type": "varchar",
+          "is_nullable": true,
+          "rule": "Cast vers string avec gestion des NULLs"
+        },
+        {
+          "column": "customer_zip_code_prefix",
+          "source_sql_type": "int",
+          "target_parquet_type": "int32",
+          "target_trino_type": "integer",
+          "is_nullable": true,
+          "rule": "Cast vers int32 avec gestion des NULLs"
+        },
+        {
+          "column": "customer_city",
+          "source_sql_type": "nvarchar",
+          "target_parquet_type": "string",
+          "target_trino_type": "varchar",
+          "is_nullable": true,
+          "rule": "Cast vers string avec gestion des NULLs"
+        },
+        {
+          "column": "customer_state",
+          "source_sql_type": "nvarchar",
+          "target_parquet_type": "string",
+          "target_trino_type": "varchar",
+          "is_nullable": true,
+          "rule": "Cast vers string avec gestion des NULLs"
+        }
+      ],
+      "cleaning_rules": [
+        "Conversion systématique des chaînes vides et None en valeurs NULL natives Parquet",
+        "Standardisation des types de données SQL Server vers les types binaires PyArrow",
+        "Formatage universel des dates et heures au standard ISO 8601",
+        "Nettoyage des caractères interdits dans les chemins S3 des partitions Hive",
+        "Création automatique et synchronisation de la table externe dans le catalogue Trino ceph.datalake"
+      ]
+    }
+  },
+  {
+    "job_id": "job_20261120_134205_57ed49",
+    "table_name": "olist_products",
+    "batch_size": 10000,
+    "target_bucket": "storage-bucket",
+    "s3_prefix": "datalake/olist_products",
+    "start_time": "2026-11-20T13:42:05.259670",
+    "status": "SUCCESS",
+    "batches": [
+      {
+        "part": 1,
+        "rows": 10000,
+        "s3_key": "datalake/olist_products/part_0001.parquet",
+        "size_bytes": 437854,
+        "duration_seconds": 7.24
+      },
+      {
+        "part": 2,
+        "rows": 10000,
+        "s3_key": "datalake/olist_products/part_0002.parquet",
+        "size_bytes": 437941,
+        "duration_seconds": 0.38
+      },
+      {
+        "part": 3,
+        "rows": 10000,
+        "s3_key": "datalake/olist_products/part_0003.parquet",
+        "size_bytes": 436727,
+        "duration_seconds": 0.36
+      },
+      {
+        "part": 4,
+        "rows": 2951,
+        "s3_key": "datalake/olist_products/part_0004.parquet",
+        "size_bytes": 134800,
+        "duration_seconds": 0.25
+      }
+    ],
+    "total_rows": 32951,
+    "total_parquet_bytes": 1447322,
+    "duration_seconds": 11.53,
+    "end_time": "2026-11-20T13:42:16.792679",
+    "transformations": {
+      "format": "Apache Parquet (Stockage Orienté Colonnes)",
+      "compression": {
+        "algorithm": "Snappy",
+        "ratio_approx": "~70% de réduction d espace vs format brut",
+        "description": "Compression par blocs rapide pour requêtage analytique haut débit"
+      },
+      "ordering": {
+        "column": "order_id",
+        "direction": "ASC",
+        "type": "Déterministe (Clé Primaire / Index)",
+        "description": "Assure une lecture sans doublon lors de la pagination et optimise les métadonnées Min/Max de Parquet"
+      },
+      "partitioning": {
+        "strategy": "ingest_date",
+        "type": "Hive Partitioning",
+        "structure": "datalake/olist_products/ingest_date=<valeur>/part_XXXX.parquet",
+        "description": "Permet le Partition Pruning dans Trino pour éviter de lire tous les fichiers du Data Lake"
+      },
+      "memory_streaming": {
+        "batch_size": 10000,
+        "description": "Extraction paginée en streaming mémoire évitant la saturation de la RAM (Docker 4 Go)"
+      },
+      "columns": [
+        {
+          "column": "product_id",
+          "source_sql_type": "varchar",
+          "target_parquet_type": "string",
+          "target_trino_type": "varchar",
+          "is_nullable": true,
+          "rule": "Cast vers string avec gestion des NULLs"
+        },
+        {
+          "column": "product_category_name",
+          "source_sql_type": "nvarchar",
+          "target_parquet_type": "string",
+          "target_trino_type": "varchar",
+          "is_nullable": true,
+          "rule": "Cast vers string avec gestion des NULLs"
+        },
+        {
+          "column": "product_name_lenght",
+          "source_sql_type": "int",
+          "target_parquet_type": "int32",
+          "target_trino_type": "integer",
+          "is_nullable": true,
+          "rule": "Cast vers int32 avec gestion des NULLs"
+        },
+        {
+          "column": "product_description_lenght",
+          "source_sql_type": "int",
+          "target_parquet_type": "int32",
+          "target_trino_type": "integer",
+          "is_nullable": true,
+          "rule": "Cast vers int32 avec gestion des NULLs"
+        },
+        {
+          "column": "product_photos_qty",
+          "source_sql_type": "int",
+          "target_parquet_type": "int32",
+          "target_trino_type": "integer",
+          "is_nullable": true,
+          "rule": "Cast vers int32 avec gestion des NULLs"
+        },
+        {
+          "column": "product_weight_g",
+          "source_sql_type": "int",
+          "target_parquet_type": "int32",
+          "target_trino_type": "integer",
+          "is_nullable": true,
+          "rule": "Cast vers int32 avec gestion des NULLs"
+        },
+        {
+          "column": "product_length_cm",
+          "source_sql_type": "int",
+          "target_parquet_type": "int32",
+          "target_trino_type": "integer",
+          "is_nullable": true,
+          "rule": "Cast vers int32 avec gestion des NULLs"
+        },
+        {
+          "column": "product_height_cm",
+          "source_sql_type": "int",
+          "target_parquet_type": "int32",
+          "target_trino_type": "integer",
+          "is_nullable": true,
+          "rule": "Cast vers int32 avec gestion des NULLs"
+        },
+        {
+          "column": "product_width_cm",
+          "source_sql_type": "int",
+          "target_parquet_type": "int32",
+          "target_trino_type": "integer",
+          "is_nullable": true,
+          "rule": "Cast vers int32 avec gestion des NULLs"
+        }
+      ],
+      "cleaning_rules": [
+        "Conversion systématique des chaînes vides et None en valeurs NULL natives Parquet",
+        "Standardisation des types de données SQL Server vers les types binaires PyArrow",
+        "Formatage universel des dates et heures au standard ISO 8601",
+        "Nettoyage des caractères interdits dans les chemins S3 des partitions Hive",
+        "Création automatique et synchronisation de la table externe dans le catalogue Trino ceph.datalake"
+      ]
+    }
+  }
+]
