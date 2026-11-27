@@ -1,0 +1,89 @@
+<!-- Modal d'authentification autonome pour source de données déconnectée -->
+<div class="auth-modal-overlay" *ngIf="show" (click)="onClose()">
+  <div class="auth-modal-card" (click)="$event.stopPropagation()">
+    <div class="auth-modal-header">
+      <div class="auth-modal-header-text">
+        <div class="auth-modal-badge">{{ source?.type }} · :{{ source?.port }}</div>
+        <h2 class="auth-modal-title">Authentification requise — {{ source?.name }}</h2>
+        <p class="auth-modal-desc">
+          Cette base de données est actuellement déconnectée. Veuillez saisir vos identifiants pour {{ action
+          === 'explore' ? 'vous connecter et explorer ses données' : (action === 'ingest' ? 'vous connecter
+          et autoriser l\'extraction des données pour l\'ingestion' : 'lancer le test de connexion') }}.
+        </p>
+      </div>
+      <button type="button" class="auth-modal-close" (click)="onClose()" title="Fermer">✕</button>
+    </div>
+
+    <form (ngSubmit)="submit()" class="auth-modal-body">
+      <!-- Alerte d'erreur -->
+      <div class="auth-modal-alert" *ngIf="form.error">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span>{{ form.error }}</span>
+      </div>
+
+      <!-- Informations sur la cible -->
+      <div class="auth-modal-target-info">
+        <div class="target-item">
+          <span class="target-label">Serveur / Hôte</span>
+          <span class="target-val">{{ source?.host }}:{{ source?.port }}</span>
+        </div>
+        <div class="target-item">
+          <span class="target-label">Base cible</span>
+          <span class="target-val">{{ source?.database || 'app_db' }}</span>
+        </div>
+      </div>
+
+      <!-- Champ Utilisateur -->
+      <div class="form-group" style="margin-bottom: 14px;">
+        <label class="form-label"
+          style="font-size:12.5px; font-weight:600; color:#0F172A; margin-bottom:5px; display:block;">
+          Nom d'utilisateur <span style="color:#DC2626;">*</span>
+        </label>
+        <input type="text" class="form-input" [(ngModel)]="form.username" name="authUsername"
+          [placeholder]="getAuthUsernamePlaceholder()" required [disabled]="form.isSubmitting" />
+        <span class="form-help" style="font-size:11.5px; color:#64748B; margin-top:4px; display:block;">{{
+          getAuthUsernameHelp() }}</span>
+      </div>
+
+      <!-- Champ Mot de passe -->
+      <div class="form-group" style="margin-bottom: 18px;">
+        <label class="form-label"
+          style="font-size:12.5px; font-weight:600; color:#0F172A; margin-bottom:5px; display:block;">
+          Mot de passe
+        </label>
+        <div class="password-input-wrap" style="position:relative; display:flex; align-items:center;">
+          <input [type]="form.showPassword ? 'text' : 'password'" class="form-input"
+            style="padding-right:75px;" [(ngModel)]="form.password" name="authPassword"
+            [placeholder]="getAuthPasswordPlaceholder()" [disabled]="form.isSubmitting" />
+          <button type="button" class="btn-toggle-pwd"
+            (click)="form.showPassword = !form.showPassword"
+            style="position:absolute; right:10px; background:none; border:none; font-size:12px; color:#64748B; cursor:pointer;">
+            {{ form.showPassword ? 'Masquer' : 'Afficher' }}
+          </button>
+        </div>
+        <span class="form-help" style="font-size:11.5px; color:#64748B; margin-top:4px; display:block;">{{
+          getAuthPasswordHelp() }}</span>
+      </div>
+
+      <!-- Footer / Boutons d'action -->
+      <div class="auth-modal-footer">
+        <button type="button" class="ds-btn-secondary" (click)="onClose()"
+          [disabled]="form.isSubmitting">
+          Annuler
+        </button>
+        <button type="submit" class="btn-add-source-main" [disabled]="form.isSubmitting"
+          style="padding: 8px 18px;">
+          <span class="spinner" *ngIf="form.isSubmitting"
+            style="width:13px; height:13px; margin-right:6px; display:inline-block;"></span>
+          <span *ngIf="!form.isSubmitting && action === 'test'">⚡ Tester et Reconnecter</span>
+          <span *ngIf="!form.isSubmitting && action === 'explore'">🔓 Se connecter &amp; Explorer</span>
+          <span *ngIf="!form.isSubmitting && action === 'ingest'">⚡ Se connecter pour l'ingestion</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

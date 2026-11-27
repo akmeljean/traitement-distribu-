@@ -1,0 +1,4 @@
+/* Styles spécifiques à l'encapsulation de la modale d'authentification */
+:host {
+  display: block;
+}

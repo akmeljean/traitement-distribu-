@@ -1,0 +1,2153 @@
+<!-- ===== MODERN SAAS AUTHENTICATION PAGE (DATA PLATFORM) ===== -->
+<div class="auth-page-container" *ngIf="!currentUser">
+  <!-- Main Center: Authentication Card -->
+  <main class="auth-main-wrapper">
+    <div class="auth-card">
+      <div class="auth-card-header">
+        <div class="auth-card-brand">
+          <div class="auth-card-brand-logo">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#25252B" />
+              <path d="M2 12L12 17L22 12" stroke="#25252B" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" />
+              <path d="M2 17L12 22L22 17" stroke="#25252B" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </div>
+          <span class="auth-card-brand-name">Data Platform</span>
+        </div>
+      </div>
+
+      <!-- Feedback / Alerts -->
+      <div *ngIf="authError" class="auth-alert error">
+        <svg class="alert-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span>{{ authError }}</span>
+      </div>
+
+      <div *ngIf="authSuccess" class="auth-alert success">
+        <svg class="alert-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2">
+          <path d="M20 6L9 17l-5-5"></path>
+        </svg>
+        <span>{{ authSuccess }}</span>
+      </div>
+
+      <!-- Login Form -->
+      <form (ngSubmit)="submitLogin()" class="auth-form" novalidate>
+        <!-- Email Field -->
+        <div class="form-group">
+          <label for="auth-email" class="form-label">Email professionnel</label>
+          <input id="auth-email" type="email" name="email" class="form-input" [(ngModel)]="loginForm.email"
+            placeholder="nom@entreprise.com" required autocomplete="email" />
+        </div>
+
+        <!-- Password Field -->
+        <div class="form-group">
+          <div class="form-label-row">
+            <label for="auth-password" class="form-label">Mot de passe</label>
+            <a href="javascript:void(0)" (click)="forgotPassword()" class="form-link">Mot de passe oublié ?</a>
+          </div>
+          <div class="password-input-wrapper">
+            <input id="auth-password" [type]="showPassword ? 'text' : 'password'" name="password" class="form-input"
+              [(ngModel)]="loginForm.password" placeholder="••••••••••••" required autocomplete="current-password" />
+            <button type="button" class="password-toggle-btn" (click)="togglePassword()"
+              [attr.aria-label]="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'" tabindex="-1">
+              <svg *ngIf="!showPassword" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.8">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg *ngIf="showPassword" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.8">
+                <path
+                  d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24">
+                </path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Remember Me Checkbox -->
+        <div class="form-options">
+          <label class="custom-checkbox">
+            <input type="checkbox" [(ngModel)]="rememberMe" name="rememberMe" />
+            <span class="checkbox-box">
+              <svg class="check-icon" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="3">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </span>
+            <span class="checkbox-label">Se souvenir de moi</span>
+          </label>
+        </div>
+
+        <!-- Primary Submit Button -->
+        <button type="submit" class="btn-auth-primary" [disabled]="isLoadingAuth">
+          <span *ngIf="isLoadingAuth" class="auth-spinner"></span>
+          <span>{{ isLoadingAuth ? 'Connexion en cours…' : 'Se connecter' }}</span>
+        </button>
+      </form>
+
+      <!-- Demo Accounts Accordion (Utile pour le prototypage & tests d'ingénierie) -->
+      <div class="demo-section" *ngIf="demoAccounts.length > 0">
+        <button type="button" class="btn-demo-toggle" (click)="toggleDemoAccounts()">
+          <span>Comptes de démonstration rapide</span>
+          <svg class="demo-chevron" [class.open]="showDemoAccounts" width="12" height="12" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <div class="demo-list" *ngIf="showDemoAccounts">
+          <button type="button" class="demo-item" *ngFor="let acc of demoAccounts | slice:0:3"
+            (click)="useDemoAccount(acc)">
+            <span class="demo-avatar">{{ acc.name.charAt(0) }}</span>
+            <span class="demo-name">{{ acc.name }}</span>
+            <span class="demo-email">{{ acc.email }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ===== DASHBOARD ===== -->
+<div class="app-layout" *ngIf="currentUser">
+
+  <!-- SIDEBAR (PIXEL-PERFECT WIREFRAME) -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#0F172A" />
+          <path d="M2 12L12 17L22 12" stroke="#0F172A" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" />
+          <path d="M2 17L12 22L22 17" stroke="#0F172A" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" />
+        </svg>
+        <span class="sidebar-brand-title">Data Platform</span>
+      </div>
+    </div>
+
+    <div class="sidebar-nav">
+      <!-- 1. Data Sources -->
+      <button class="nav-item" [class.active]="activeTab==='explorer' && explorerSubTab!=='tables'"
+        (click)="setTab('explorer'); explorerSubTab='sources'">
+        <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.8">
+          <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+          <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+          <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+        </svg>
+        <span>Data Sources</span>
+      </button>
+
+      <!-- 2. Source Explorer -->
+      <button class="nav-item" [class.active]="activeTab==='explorer' && explorerSubTab==='tables'"
+        (click)="setTab('explorer'); explorerSubTab='tables'">
+        <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.8">
+          <line x1="8" y1="6" x2="21" y2="6"></line>
+          <line x1="8" y1="12" x2="21" y2="12"></line>
+          <line x1="8" y1="18" x2="21" y2="18"></line>
+          <line x1="3" y1="6" x2="3.01" y2="6"></line>
+          <line x1="3" y1="12" x2="3.01" y2="12"></line>
+          <line x1="3" y1="18" x2="3.01" y2="18"></line>
+        </svg>
+        <span>Source Explorer</span>
+      </button>
+
+      <!-- 3. Storage -->
+      <button class="nav-item" [class.active]="activeTab==='s3browser'" (click)="setTab('s3browser')">
+        <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.8">
+          <path
+            d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+          </path>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+          <line x1="12" y1="22.08" x2="12" y2="12"></line>
+        </svg>
+        <span>Storage</span>
+      </button>
+
+      <!-- 4. Storage Jobs -->
+      <button class="nav-item" [class.active]="activeTab==='ingestion' || activeTab==='audit'"
+        (click)="setTab('ingestion')">
+        <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.8">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+        </svg>
+        <span>Storage Jobs</span>
+      </button>
+
+      <div style="height: 1px; background: #F1F5F9; margin: 12px 4px;"></div>
+
+      <!-- 5. Console SQL -->
+      <button class="nav-item" [class.active]="activeTab==='console'" (click)="setTab('console')">
+        <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.8">
+          <polyline points="4 17 10 11 4 5"></polyline>
+          <line x1="12" y1="19" x2="20" y2="19"></line>
+        </svg>
+        <span>Console SQL</span>
+      </button>
+
+      <!-- 6. Vue d'ensemble -->
+      <button class="nav-item" [class.active]="activeTab==='overview'" (click)="setTab('overview')">
+        <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.8">
+          <rect x="3" y="3" width="7" height="7"></rect>
+          <rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="14" y="14" width="7" height="7"></rect>
+          <rect x="3" y="14" width="7" height="7"></rect>
+        </svg>
+        <span>Vue d'ensemble</span>
+      </button>
+    </div>
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+      <div class="sidebar-user" (click)="toggleUserMenu()">
+        <div class="sidebar-avatar">{{ getUserInitials() }}</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name">{{ currentUser?.name || 'Amal Kettani' }}</div>
+          <div class="sidebar-user-role">Platform Lead</div>
+        </div>
+        <button class="sidebar-logout" (click)="logout(); $event.stopPropagation()" title="Déconnexion">↪</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main-content">
+
+    <!-- TOPBAR (PIXEL-PERFECT WIREFRAME) -->
+    <div class="topbar">
+      <div class="topbar-breadcrumb">
+        <ng-container *ngIf="activeTab==='explorer'">
+          <span *ngIf="explorerSubTab==='sources'">Data Sources</span>
+          <span *ngIf="explorerSubTab==='add'">
+            <span class="crumb-link" (click)="closeAddSource()" style="cursor:pointer; color:#64748B;">Data
+              Sources</span>
+            <span style="margin: 0 8px; color:#94A3B8;">›</span>
+            <span style="color:#0F172A; font-weight:600;">Ajouter une connexion {{ newSource.type }}</span>
+          </span>
+          <span *ngIf="explorerSubTab==='tables'">
+            <span class="crumb-link" (click)="explorerSubTab='sources'" style="cursor:pointer; color:#64748B;">Data
+              Sources</span>
+            <span style="margin: 0 8px; color:#94A3B8;">›</span>
+            <span style="color:#0F172A; font-weight:600;">Source Explorer</span>
+          </span>
+        </ng-container>
+        <ng-container *ngIf="activeTab==='s3browser'">Storage</ng-container>
+        <ng-container *ngIf="activeTab==='ingestion'">Storage Jobs</ng-container>
+        <ng-container *ngIf="activeTab==='console'">Console SQL</ng-container>
+        <ng-container *ngIf="activeTab==='overview'">Vue d'ensemble</ng-container>
+        <ng-container *ngIf="activeTab==='audit'">
+          <span class="crumb-link" (click)="setTab('ingestion')" style="cursor:pointer; color:#64748B;">Storage
+            Jobs</span>
+          <span style="margin: 0 8px; color:#94A3B8;">›</span>
+          <span style="color:#0F172A; font-weight:600;">Audit &amp; Linéage</span>
+        </ng-container>
+      </div>
+
+      <div class="topbar-right">
+        <div class="topbar-user-badge" (click)="toggleUserMenu()">
+          <div class="topbar-avatar">{{ getUserInitials() }}</div>
+          <span class="topbar-user-name">{{ currentUser?.name || 'Amal Kettani' }}</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2.2">
+            <path d="M6 9l6 6 6-6"></path>
+          </svg>
+        </div>
+        <div class="topbar-menu-dropdown" *ngIf="showUserMenu">
+          <div class="topbar-menu-item" (click)="logout()">↪ Se déconnecter</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE AREA -->
+    <div class="page-area">
+
+      <!-- =========== VUE D'ENSEMBLE =========== -->
+      <!-- =========== VUE D'ENSEMBLE =========== -->
+      <div *ngIf="activeTab==='overview'">
+
+        <!-- PAGE HEADER -->
+        <div class="ds-header">
+          <div>
+            <div class="ds-breadcrumb">WORKSPACE / PRODUCTION</div>
+            <div class="ds-title" style="margin-top:4px;">Vue d'ensemble du cluster</div>
+            <div class="ds-subtitle">Votre infrastructure, vos données. Une vision unifiée, en temps réel.</div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <button class="ds-btn-secondary">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                style="margin-right:5px;vertical-align:middle;">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path
+                  d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+                </path>
+              </svg>Paramètres
+            </button>
+            <button class="btn-add-source-main" (click)="setTab('ingestion')">+ Nouvelle ingestion</button>
+          </div>
+        </div>
+
+        <!-- Status Banner -->
+        <div class="ov-status-banner">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="status-dot-sm up"></span>
+            <strong style="color:#0F172A;">7 services</strong>
+            <span style="color:#1E293B;">— Tous opérationnels</span>
+            <span style="color:#16A34A;font-weight:600;">✓</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="ds-db-badge">HikariCP 10 conn.</span>
+            <span class="ds-db-badge">Trino 444 :8080</span>
+            <span class="ds-db-badge">Ceph S3 :8000</span>
+            <span class="ds-db-badge">eu-west-1</span>
+          </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-top-row">
+              <span class="kpi-label">Services actifs</span>
+              <div class="kpi-icon-box">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2">
+                  <rect x="2" y="2" width="20" height="8" rx="2"></rect>
+                  <rect x="2" y="14" width="20" height="8" rx="2"></rect>
+                  <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                  <line x1="6" y1="18" x2="6.01" y2="18"></line>
+                </svg>
+              </div>
+            </div>
+            <div style="display:flex;align-items:baseline;gap:8px;">
+              <div class="kpi-value">7 <span class="kpi-unit">/ 7</span></div>
+              <span class="kpi-badge-ok">100%</span>
+            </div>
+            <div class="kpi-trend ok">✓ Tous les services sont en ligne</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top-row">
+              <span class="kpi-label">Lignes dans le lakehouse</span>
+              <div class="kpi-icon-box">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2">
+                  <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                  <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                  <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+                </svg>
+              </div>
+            </div>
+            <div class="kpi-value">335 719</div>
+            <div class="kpi-trend ok">↗ +99 441 dernières 24h</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top-row">
+              <span class="kpi-label">Stockage Ceph S3</span>
+              <div class="kpi-icon-box">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2">
+                  <path
+                    d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+                  </path>
+                </svg>
+              </div>
+            </div>
+            <div class="kpi-value">4.5 <span class="kpi-unit">GB</span></div>
+            <div class="storage-mini-progress">
+              <div class="storage-mini-fill" style="width:9%;"></div>
+            </div>
+            <div style="font-size:11px;color:#64748B;margin-top:4px;">9% sur 50 GB disponibles</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top-row">
+              <span class="kpi-label">Latence moyenne</span>
+              <div class="kpi-icon-box">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                </svg>
+              </div>
+            </div>
+            <div class="kpi-value">7 <span class="kpi-unit">ms</span></div>
+            <div class="kpi-trend ok">↘ -12% vs. dernières 24h</div>
+          </div>
+        </div>
+
+        <!-- Santé infrastructure -->
+        <div class="form-section-card" style="margin-bottom:20px;">
+          <div class="ov-section-hdr">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="form-section-title">Santé de l'infrastructure</span>
+                <span class="ds-db-badge">6</span>
+              </div>
+              <div class="ds-subtitle" style="margin-top:2px;">Supervision en temps réel de vos services connectés.
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-size:12px;color:#64748B;">• Actualisé il y a 22s</span>
+              <button class="ds-btn-secondary" style="padding:7px 10px;" (click)="refreshHealth()">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="23 4 23 10 17 10"></polyline>
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="services-grid">
+            <!-- SQL Server -->
+            <div class="ov-svc-card">
+              <div class="ov-svc-top">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div class="ov-svc-icon" style="background:#FEF2F2;color:#DC2626;">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="2" y="2" width="20" height="8" rx="2"></rect>
+                      <rect x="2" y="14" width="20" height="8" rx="2"></rect>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="ov-svc-name">Microsoft SQL Server <span class="ov-svc-ver">2022</span></div>
+                    <div class="ov-svc-desc">Base de données relationnelle</div>
+                  </div>
+                </div>
+                <span class="status-connected">● UP</span>
+              </div>
+              <div class="ov-svc-chips">
+                <span class="ds-db-badge">:1433</span>
+                <span class="ds-db-badge">app_db</span>
+              </div>
+              <div class="ov-svc-metric">
+                <span style="font-weight:600;color:#1E293B;font-size:12.5px;">99 441 lignes</span>
+                <span style="color:#16A34A;font-size:12px;">● ~8 ms</span>
+              </div>
+              <div class="sparkline-wrap">
+                <svg width="100%" height="28" viewBox="0 0 240 28" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="sg-sql" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#16A34A" stop-opacity="0.15" />
+                      <stop offset="100%" stop-color="#16A34A" stop-opacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M0 20 Q20 15,40 18 T80 13 T120 17 T160 11 T200 15 T240 13 L240 28 L0 28Z"
+                    fill="url(#sg-sql)" />
+                  <path d="M0 20 Q20 15,40 18 T80 13 T120 17 T160 11 T200 15 T240 13" fill="none" stroke="#16A34A"
+                    stroke-width="1.5" />
+                </svg>
+              </div>
+              <div class="ov-svc-footer">
+                <span class="ov-stat-label">DISPONIBILITÉ</span>
+                <span class="ov-stat-val">99.99%</span>
+                <span class="ov-stat-period">— 24h</span>
+              </div>
+            </div>
+
+            <!-- PostgreSQL -->
+            <div class="ov-svc-card">
+              <div class="ov-svc-top">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div class="ov-svc-icon" style="background:#EFF6FF;color:#2563EB;">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="10"></circle>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="ov-svc-name">PostgreSQL <span class="ov-svc-ver">16</span></div>
+                    <div class="ov-svc-desc">Base de données relationnelle</div>
+                  </div>
+                </div>
+                <span class="status-connected">● UP</span>
+              </div>
+              <div class="ov-svc-chips">
+                <span class="ds-db-badge">:5432</span>
+                <span class="ds-db-badge">app_db</span>
+              </div>
+              <div class="ov-svc-metric">
+                <span style="font-weight:600;color:#1E293B;font-size:12.5px;">450 Users</span>
+                <span style="color:#16A34A;font-size:12px;">● ~5 ms</span>
+              </div>
+              <div class="sparkline-wrap">
+                <svg width="100%" height="28" viewBox="0 0 240 28" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="sg-pg" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#16A34A" stop-opacity="0.15" />
+                      <stop offset="100%" stop-color="#16A34A" stop-opacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M0 17 Q25 12,50 15 T100 19 T150 13 T200 15 T240 14 L240 28 L0 28Z" fill="url(#sg-pg)" />
+                  <path d="M0 17 Q25 12,50 15 T100 19 T150 13 T200 15 T240 14" fill="none" stroke="#16A34A"
+                    stroke-width="1.5" />
+                </svg>
+              </div>
+              <div class="ov-svc-footer">
+                <span class="ov-stat-label">DISPONIBILITÉ</span>
+                <span class="ov-stat-val">100%</span>
+                <span class="ov-stat-period">— 24h</span>
+              </div>
+            </div>
+
+            <!-- Trino -->
+            <div class="ov-svc-card">
+              <div class="ov-svc-top">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div class="ov-svc-icon" style="background:#FDF4FF;color:#9333EA;">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polygon
+                        points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                      </polygon>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="ov-svc-name">Trino <span class="ov-svc-ver">444</span></div>
+                    <div class="ov-svc-desc">Moteur de requêtes fédérées</div>
+                  </div>
+                </div>
+                <span class="status-connected">● UP</span>
+              </div>
+              <div class="ov-svc-chips">
+                <span class="ds-db-badge">:8080</span>
+                <span class="ds-db-badge">Persistent Metastore</span>
+              </div>
+              <div class="ov-svc-metric">
+                <span style="font-weight:600;color:#1E293B;font-size:12.5px;">4 tables</span>
+                <span style="color:#16A34A;font-size:12px;">● ~12 ms</span>
+              </div>
+              <div class="sparkline-wrap">
+                <svg width="100%" height="28" viewBox="0 0 240 28" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="sg-trino" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#16A34A" stop-opacity="0.15" />
+                      <stop offset="100%" stop-color="#16A34A" stop-opacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M0 19 Q30 11,60 17 T120 9 T180 15 T240 11 L240 28 L0 28Z" fill="url(#sg-trino)" />
+                  <path d="M0 19 Q30 11,60 17 T120 9 T180 15 T240 11" fill="none" stroke="#16A34A" stroke-width="1.5" />
+                </svg>
+              </div>
+              <div class="ov-svc-footer">
+                <span class="ov-stat-label">DISPONIBILITÉ</span>
+                <span class="ov-stat-val">100%</span>
+                <span class="ov-stat-period">— 24h</span>
+              </div>
+            </div>
+
+            <!-- Ceph S3 -->
+            <div class="ov-svc-card">
+              <div class="ov-svc-top">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div class="ov-svc-icon" style="background:#FEF2F2;color:#EF4444;">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path
+                        d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+                      </path>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="ov-svc-name">Ceph S3 RADOS Gateway</div>
+                    <div class="ov-svc-desc">Stockage objet distribué</div>
+                  </div>
+                </div>
+                <span class="status-connected">● UP</span>
+              </div>
+              <div class="ov-svc-chips">
+                <span class="ds-db-badge">:8000</span>
+                <span class="ds-db-badge">storage-bucket</span>
+              </div>
+              <div class="ov-svc-metric">
+                <span style="font-weight:600;color:#1E293B;font-size:12.5px;">4.5 GB utilisés</span>
+                <span style="color:#16A34A;font-size:12px;">● ~9 ms</span>
+              </div>
+              <div class="sparkline-wrap">
+                <svg width="100%" height="28" viewBox="0 0 240 28" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="sg-ceph" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#16A34A" stop-opacity="0.15" />
+                      <stop offset="100%" stop-color="#16A34A" stop-opacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M0 21 Q30 15,60 19 T120 13 T180 17 T240 15 L240 28 L0 28Z" fill="url(#sg-ceph)" />
+                  <path d="M0 21 Q30 15,60 19 T120 13 T180 17 T240 15" fill="none" stroke="#16A34A"
+                    stroke-width="1.5" />
+                </svg>
+              </div>
+              <div class="ov-svc-footer">
+                <span class="ov-stat-label">DISPONIBILITÉ</span>
+                <span class="ov-stat-val">99.99%</span>
+                <span class="ov-stat-period">— 24h</span>
+              </div>
+            </div>
+
+            <!-- ETL Service -->
+            <div class="ov-svc-card">
+              <div class="ov-svc-top">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div class="ov-svc-icon" style="background:#EEF2FF;color:#4F46E5;">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="18" cy="18" r="3"></circle>
+                      <circle cx="6" cy="6" r="3"></circle>
+                      <path d="M13 6h3a2 2 0 0 1 2 2v7"></path>
+                      <line x1="6" y1="9" x2="6" y2="21"></line>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="ov-svc-name">Ingestion ETL Service</div>
+                    <div class="ov-svc-desc">Pipeline de transformation</div>
+                  </div>
+                </div>
+                <span class="status-connected">● UP</span>
+              </div>
+              <div class="ov-svc-chips">
+                <span class="ds-db-badge">:5005</span>
+                <span class="ds-db-badge">Docker Container</span>
+              </div>
+              <div class="ov-svc-metric">
+                <span style="font-weight:600;color:#1E293B;font-size:12.5px;">Health OK</span>
+                <span style="color:#16A34A;font-size:12px;">● ~2 ms</span>
+              </div>
+              <div class="sparkline-wrap">
+                <svg width="100%" height="28" viewBox="0 0 240 28" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="sg-etl" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#16A34A" stop-opacity="0.15" />
+                      <stop offset="100%" stop-color="#16A34A" stop-opacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M0 19 Q40 17,80 18 T160 17 T240 17 L240 28 L0 28Z" fill="url(#sg-etl)" />
+                  <path d="M0 19 Q40 17,80 18 T160 17 T240 17" fill="none" stroke="#16A34A" stroke-width="1.5" />
+                </svg>
+              </div>
+              <div class="ov-svc-footer">
+                <span class="ov-stat-label">DISPONIBILITÉ</span>
+                <span class="ov-stat-val">100%</span>
+                <span class="ov-stat-period">— 24h</span>
+              </div>
+            </div>
+
+            <!-- Spring Boot -->
+            <div class="ov-svc-card">
+              <div class="ov-svc-top">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div class="ov-svc-icon" style="background:#F0FDF4;color:#16A34A;">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+                      <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="ov-svc-name">Spring Boot Backend</div>
+                    <div class="ov-svc-desc">API &amp; orchestration</div>
+                  </div>
+                </div>
+                <span class="status-connected">● UP</span>
+              </div>
+              <div class="ov-svc-chips">
+                <span class="ds-db-badge">:8081</span>
+                <span class="ds-db-badge">HikariCP</span>
+              </div>
+              <div class="ov-svc-metric">
+                <span style="font-weight:600;color:#1E293B;font-size:12.5px;">10 connexions pool</span>
+                <span style="color:#16A34A;font-size:12px;">● ~6 ms</span>
+              </div>
+              <div class="sparkline-wrap">
+                <svg width="100%" height="28" viewBox="0 0 240 28" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="sg-boot" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#16A34A" stop-opacity="0.15" />
+                      <stop offset="100%" stop-color="#16A34A" stop-opacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M0 17 Q30 13,60 16 T120 15 T180 14 T240 15 L240 28 L0 28Z" fill="url(#sg-boot)" />
+                  <path d="M0 17 Q30 13,60 16 T120 15 T180 14 T240 15" fill="none" stroke="#16A34A"
+                    stroke-width="1.5" />
+                </svg>
+              </div>
+              <div class="ov-svc-footer">
+                <span class="ov-stat-label">DISPONIBILITÉ</span>
+                <span class="ov-stat-val">100%</span>
+                <span class="ov-stat-period">— 24h</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom split -->
+        <div class="overview-bottom-grid">
+          <!-- Activité récente -->
+          <div class="form-section-card" style="padding:0;overflow:hidden;">
+            <div class="ov-card-hdr">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="form-section-title" style="font-size:14px;">Activité récente</span>
+                <span class="ds-db-badge">3</span>
+              </div>
+              <button class="ds-btn-ghost" (click)="setTab('audit')">Voir l'audit ➔</button>
+            </div>
+            <div class="ov-activity-list">
+              <div class="ov-activity-row">
+                <div class="ov-activity-dot success"></div>
+                <div class="ov-activity-body">
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span class="ov-activity-title">Ingestion terminée avec succès</span>
+                    <span
+                      style="font-size:10px;font-weight:600;color:#16A34A;background:#F0FDF4;border:1px solid #BBF7D0;padding:1px 6px;border-radius:4px;">SUCCÈS</span>
+                  </div>
+                  <div class="ov-activity-sub">olist_orders ➔ Ceph S3 · 99 441 lignes · 28s</div>
+                </div>
+                <div class="ov-activity-time">il y a 1 min</div>
+              </div>
+              <div class="ov-activity-row">
+                <div class="ov-activity-dot info"></div>
+                <div class="ov-activity-body">
+                  <div class="ov-activity-title">Metastore Trino synchronisé</div>
+                  <div class="ov-activity-sub">4 tables disponibles dans ceph.datalake</div>
+                </div>
+                <div class="ov-activity-time">il y a 2 min</div>
+              </div>
+              <div class="ov-activity-row" style="border-bottom:none;">
+                <div class="ov-activity-dot success"></div>
+                <div class="ov-activity-body">
+                  <div class="ov-activity-title">Connexion PostgreSQL établie</div>
+                  <div class="ov-activity-sub">Pool HikariCP initialisé · 10 connexions actives</div>
+                </div>
+                <div class="ov-activity-time">il y a 12 min</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stockage -->
+          <div class="form-section-card" style="padding:20px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+              <span class="form-section-title" style="font-size:14px;">Répartition du stockage</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+            </div>
+            <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:14px;">
+              <span style="font-size:28px;font-weight:700;color:#0F172A;letter-spacing:-0.02em;">4.5</span>
+              <span style="font-size:14px;color:#64748B;font-weight:400;">GB</span>
+              <span class="ds-db-badge" style="margin-left:4px;">Apache Parquet</span>
+            </div>
+            <div class="storage-multi-bar" style="margin-bottom:16px;">
+              <div class="seg seg-1" style="width:40%;background:#0F172A;"></div>
+              <div class="seg seg-2" style="width:25%;background:#334155;"></div>
+              <div class="seg seg-3" style="width:20%;background:#64748B;"></div>
+              <div class="seg seg-4" style="width:15%;background:#94A3B8;"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:9px;">
+              <div class="ov-legend-row">
+                <div style="display:flex;align-items:center;gap:7px;"><span
+                    style="width:10px;height:10px;border-radius:2px;background:#0F172A;display:inline-block;"></span><span
+                    style="font-size:12.5px;color:#1E293B;">olist_orders</span></div><span
+                  style="font-size:12.5px;font-weight:600;color:#0F172A;">1.8 GB</span>
+              </div>
+              <div class="ov-legend-row">
+                <div style="display:flex;align-items:center;gap:7px;"><span
+                    style="width:10px;height:10px;border-radius:2px;background:#334155;display:inline-block;"></span><span
+                    style="font-size:12.5px;color:#1E293B;">olist_order_payments</span></div><span
+                  style="font-size:12.5px;font-weight:600;color:#0F172A;">1.1 GB</span>
+              </div>
+              <div class="ov-legend-row">
+                <div style="display:flex;align-items:center;gap:7px;"><span
+                    style="width:10px;height:10px;border-radius:2px;background:#64748B;display:inline-block;"></span><span
+                    style="font-size:12.5px;color:#1E293B;">olist_customers</span></div><span
+                  style="font-size:12.5px;font-weight:600;color:#0F172A;">0.8 GB</span>
+              </div>
+              <div class="ov-legend-row">
+                <div style="display:flex;align-items:center;gap:7px;"><span
+                    style="width:10px;height:10px;border-radius:2px;background:#94A3B8;display:inline-block;"></span><span
+                    style="font-size:12.5px;color:#1E293B;">olist_products</span></div><span
+                  style="font-size:12.5px;font-weight:600;color:#0F172A;">0.6 GB</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- =========== EXPLORATEUR MULTI-SGBD =========== -->
+      <div *ngIf="activeTab==='explorer'">
+
+        <!-- =========================================================
+             VUE 1 : DATA SOURCES (LISTE & FILTRES - PAGE 1)
+             ========================================================= -->
+        <div class="ds-view" *ngIf="explorerSubTab==='sources'">
+          <div class="ds-header">
+            <div>
+              <h1 class="ds-title">Data Sources</h1>
+              <p class="ds-subtitle">Connectez des bases de données externes pour explorer leurs schémas et leurs
+                tables, puis les extraire vers le stockage.</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <button class="ds-btn-secondary" style="color:#DC2626; border-color:#FECACA; background:#FEF2F2;"
+                *ngIf="countSources('connected') > 0" (click)="disconnectAllSources()"
+                title="Fermer toutes les connexions actives aux bases">
+                ⊘ Tout déconnecter
+              </button>
+              <button class="btn-add-source-main" (click)="openAddSource()">
+                + Ajouter une source
+              </button>
+            </div>
+          </div>
+
+          <!-- Barre de filtres & recherche (Page 1) -->
+          <div class="ds-toolbar">
+            <div class="ds-search-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="text" [(ngModel)]="sourceSearch" placeholder="Rechercher par nom, hôte ou base"
+                class="ds-search-input" />
+              <button *ngIf="sourceSearch" (click)="sourceSearch=''"
+                style="position:absolute; right:10px; background:none; border:none; color:#94A3B8; cursor:pointer;">✕</button>
+            </div>
+
+            <div class="ds-filter-pills">
+              <button class="ds-pill" [class.active]="sourceFilter==='all'" (click)="sourceFilter='all'">
+                Toutes <span class="ds-pill-num">{{ countSources('all') }}</span>
+              </button>
+              <button class="ds-pill" [class.active]="sourceFilter==='connected'" (click)="sourceFilter='connected'">
+                Connectées <span class="ds-pill-num">{{ countSources('connected') }}</span>
+              </button>
+              <button class="ds-pill" [class.active]="sourceFilter==='error'" (click)="sourceFilter='error'">
+                En échec <span class="ds-pill-num">{{ countSources('error') }}</span>
+              </button>
+              <button class="ds-pill" [class.active]="sourceFilter==='untested'" (click)="sourceFilter='untested'">
+                Non testées <span class="ds-pill-num">{{ countSources('untested') }}</span>
+              </button>
+              <button class="ds-pill" [class.active]="sourceFilter==='disconnected'"
+                (click)="sourceFilter='disconnected'" *ngIf="countSources('disconnected') > 0">
+                Déconnectées <span class="ds-pill-num">{{ countSources('disconnected') }}</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tableau des sources (Page 1) -->
+          <div class="ds-table-wrapper" *ngIf="filteredSources().length > 0">
+            <table class="ds-table">
+              <thead>
+                <tr>
+                  <th style="width: 14%;">Type</th>
+                  <th style="width: 18%;">Nom de la connexion</th>
+                  <th style="width: 20%;">Hôte / Serveur</th>
+                  <th style="width: 15%;">Base de données</th>
+                  <th style="width: 15%;">Statut</th>
+                  <th style="width: 18%;">Dernier test</th>
+                  <th style="width: 16%; text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let s of filteredSources()" class="ds-row">
+                  <td>
+                    <div class="ds-type-cell">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" class="ds-type-icon">
+                        <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                        <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                        <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+                      </svg>
+                      <span>{{ s.type }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="ds-conn-name">{{ s.name }}</div>
+                  </td>
+                  <td>
+                    <div class="ds-host-cell">{{ s.host }}:{{ s.port }}</div>
+                  </td>
+                  <td>
+                    <span class="ds-db-badge">{{ s.database }}</span>
+                  </td>
+                  <td>
+                    <div class="ds-status-cell">
+                      <div class="ds-status-badge" [ngClass]="{
+                        'status-connected': s.status==='CONNECTED',
+                        'status-error': s.status==='ERROR',
+                        'status-running': s.status==='TESTING',
+                        'status-untested': s.status==='UNTESTED',
+                        'status-disconnected': s.status==='DISCONNECTED'
+                      }">
+                        <span *ngIf="s.status==='CONNECTED'">✓ Connectée</span>
+                        <span *ngIf="s.status==='ERROR'">✕ Échec</span>
+                        <span *ngIf="s.status==='TESTING'">↻ Test en cours…</span>
+                        <span *ngIf="s.status==='UNTESTED'">— Non testée</span>
+                        <span *ngIf="s.status==='DISCONNECTED'">⊘ Déconnectée</span>
+                      </div>
+                      <div class="ds-status-sub" *ngIf="s.status==='ERROR' && s.statusDesc">
+                        {{ s.statusDesc }}
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="ds-last-test">{{ s.lastTest || 'Jamais' }}</div>
+                  </td>
+                  <td style="text-align: right;">
+                    <div class="ds-actions-group">
+                      <button class="ds-btn-action ds-btn-test" (click)="onTestClick(s)"
+                        title="Lancer un test de connexion">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2.5">
+                          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                        </svg>
+                        Tester
+                      </button>
+                      <button class="ds-btn-action ds-btn-explore" (click)="onExploreClick(s)"
+                        title="Explorer les tables et données">
+                        Explorer
+                      </button>
+                      <button class="ds-btn-action ds-btn-disconnect" *ngIf="s.status==='CONNECTED'"
+                        (click)="disconnectSource(s, $event)" title="Fermer la connexion et libérer le pool">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2.5">
+                          <line x1="18" y1="6" x2="6" y2="18"></line>
+                          <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                        Déconnecter
+                      </button>
+                      <button class="ds-btn-action ds-btn-delete" (click)="deleteSource(s.id, $event)"
+                        title="Supprimer la source">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2">
+                          <polyline points="3 6 5 6 21 6"></polyline>
+                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2">
+                          </path>
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- Footer du tableau (Page 1) -->
+            <div class="ds-table-footer">
+              <div class="ds-footer-left">{{ filteredSources().length }} source{{ filteredSources().length > 1 ? 's' :
+                '' }} sur {{ sourcesList.length }} affichée{{ filteredSources().length > 1 ? 's' : '' }}</div>
+              <div class="ds-footer-right">Les statuts reflètent le dernier test</div>
+            </div>
+          </div>
+
+          <!-- Empty State si recherche vide (Page 7) -->
+          <div class="ds-empty-state" *ngIf="filteredSources().length === 0 && sourceSearch">
+            <div class="ds-empty-icon-circle">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </div>
+            <h3 class="ds-empty-title">Aucune source ne correspond à « {{ sourceSearch }} »</h3>
+            <p class="ds-empty-desc">Vérifiez l’orthographe ou effacez la recherche. La recherche porte sur le nom de la
+              connexion, l’hôte et la base de données.</p>
+            <button class="btn btn-secondary mt-3" (click)="sourceSearch=''">Effacer la recherche</button>
+          </div>
+
+          <!-- Empty State initial si 0 sources (Page 6) -->
+          <div class="ds-empty-state" *ngIf="sourcesList.length === 0">
+            <div class="ds-empty-icon-circle">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2">
+                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+              </svg>
+            </div>
+            <h3 class="ds-empty-title">Aucune source de données pour l’instant</h3>
+            <p class="ds-empty-desc">Connectez votre première base pour explorer ses tables et lancer des extractions
+              vers le stockage. Préparez l’hôte, le port, le nom de la base et un compte en lecture.</p>
+            <button class="btn btn-primary mt-3" (click)="openAddSource()">+ Ajouter une source</button>
+          </div>
+        </div>
+
+        <!-- =========================================================
+             VUE 2 : AJOUTER UNE CONNEXION (PAGES 2, 3, 4, 5)
+             ========================================================= -->
+        <div class="add-source-view" *ngIf="explorerSubTab==='add'">
+          <!-- Breadcrumb (Pages 2-5) -->
+          <div class="ds-breadcrumb">
+            <span class="crumb-link" (click)="closeAddSource()">Data Sources</span>
+            <span class="crumb-sep">›</span>
+            <span class="crumb-current">Ajouter une connexion {{ newSource.type }}</span>
+          </div>
+
+          <div class="add-source-header">
+            <h1 class="add-source-title">Ajouter une connexion {{ newSource.type }}</h1>
+            <p class="add-source-subtitle">Saisissez les informations dont la plateforme a besoin pour joindre votre
+              base. Testez la connexion avant de l’enregistrer pour vérifier qu’elle fonctionne.</p>
+          </div>
+
+          <!-- Alerte échec si le test a échoué (Page 5) -->
+          <div class="alert-box alert-error-box" *ngIf="testState==='failed'">
+            <div class="alert-box-icon">ⓘ</div>
+            <div class="alert-box-content">
+              <strong>Le test de connexion a échoué.</strong> Vérifiez les champs signalés, puis testez à nouveau. Vos
+              saisies sont conservées.
+            </div>
+          </div>
+
+          <!-- Layout en 2 colonnes (Formulaire à gauche + Test Stepper à droite) -->
+          <div class="add-source-layout">
+
+            <!-- COLONNE GAUCHE : FORMULAIRE -->
+            <div class="add-source-form-col">
+
+              <!-- Section 1 : Connexion -->
+              <div class="form-section-card">
+                <div class="form-section-title">Connexion</div>
+                <div class="form-section-desc">La façon dont cette source apparaît dans la plateforme.</div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label class="form-label">Type de base de données</label>
+                    <select class="form-select" [(ngModel)]="newSource.type" (change)="onSourceTypeChange()"
+                      [disabled]="testState==='running'">
+                      <option value="SQL Server">Microsoft SQL Server</option>
+                      <option value="PostgreSQL">PostgreSQL 16</option>
+                      <option value="MariaDB">MariaDB 11</option>
+                      <option value="Apache Iceberg">Apache Iceberg REST</option>
+                      <option value="Trino">Trino 444 / Ceph S3</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Nom de la connexion</label>
+                    <input type="text" class="form-input" [(ngModel)]="newSource.name" placeholder="ex: erp-production"
+                      [disabled]="testState==='running'" />
+                    <span class="form-help">Nom unique, affiché dans les listes et les jobs.</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Section 2 : Serveur -->
+              <div class="form-section-card">
+                <div class="form-section-title">Serveur</div>
+                <div class="form-section-desc">L’emplacement où la base est hébergée.</div>
+
+                <div class="form-row-2">
+                  <div class="form-group" style="flex: 2.5;">
+                    <label class="form-label">Serveur / Hôte</label>
+                    <input type="text" class="form-input" [(ngModel)]="newSource.host"
+                      placeholder="ex: sqlserver ou sql-erp-prod.corp.internal" [disabled]="testState==='running'" />
+                    <span class="form-help">Nom d’hôte ou adresse IP.</span>
+                  </div>
+                  <div class="form-group" style="flex: 1;">
+                    <label class="form-label">Port</label>
+                    <input type="number" class="form-input" [(ngModel)]="newSource.port"
+                      [disabled]="testState==='running'" />
+                    <span class="form-help">{{ newSource.port }} par défaut.</span>
+                  </div>
+                </div>
+
+                <div class="form-group mt-3">
+                  <label class="form-label">Nom de la base de données</label>
+                  <input type="text" class="form-input" [(ngModel)]="newSource.database"
+                    placeholder="ex: ERP_PROD ou app_db" [disabled]="testState==='running'" />
+                </div>
+              </div>
+
+              <!-- Section 3 : Authentification -->
+              <div class="form-section-card">
+                <div class="form-section-title">Authentification</div>
+                <div class="form-section-desc">Le compte utilisé par la plateforme pour lire la base.</div>
+
+                <div class="form-group">
+                  <label class="form-label">Méthode d’authentification</label>
+                  <select class="form-select" [(ngModel)]="newSource.authMethod" [disabled]="testState==='running'">
+                    <option value="Authentification SQL Server">Authentification SQL Server</option>
+                    <option value="Identifiants PostgreSQL">Identifiants Nom d'utilisateur & Mot de passe</option>
+                    <option value="REST Token / Anonyme">REST Token / Anonyme (Iceberg)</option>
+                    <option value="Authentification Trino">Authentification Trino</option>
+                  </select>
+                </div>
+
+                <div class="form-row-2 mt-3">
+                  <div class="form-group">
+                    <label class="form-label">Nom d’utilisateur</label>
+                    <input type="text" class="form-input" [(ngModel)]="newSource.username"
+                      placeholder="ex: sa ou svc_dataplatform" [disabled]="testState==='running'"
+                      [class.input-error]="testState==='failed' && testResult?.failedStep===3" />
+                    <span class="form-help-error" *ngIf="testState==='failed' && testResult?.failedStep===3">Vérifiez le
+                      nom d’utilisateur.</span>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Mot de passe</label>
+                    <div class="input-password-wrapper">
+                      <input [type]="showSourcePassword ? 'text' : 'password'" class="form-input"
+                        [(ngModel)]="newSource.password" placeholder="••••••••••••" [disabled]="testState==='running'"
+                        [class.input-error]="testState==='failed' && testResult?.failedStep===3" />
+                      <button type="button" class="btn-pwd-eye" (click)="showSourcePassword=!showSourcePassword"
+                        [title]="showSourcePassword ? 'Masquer' : 'Afficher'">
+                        <svg *ngIf="!showSourcePassword" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                          stroke="#64748B" stroke-width="2">
+                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                          <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                        <svg *ngIf="showSourcePassword" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                          stroke="#64748B" stroke-width="2">
+                          <path
+                            d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24">
+                          </path>
+                          <line x1="1" y1="1" x2="23" y2="23"></line>
+                        </svg>
+                      </button>
+                    </div>
+                    <span class="form-help-error" *ngIf="testState==='failed' && testResult?.failedStep===3">Vérifiez le
+                      mot de passe.</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Section 4 : Paramètres avancés (facultatif - Accordion) -->
+              <div class="form-section-card">
+                <div class="advanced-toggle-header" (click)="showAdvanced=!showAdvanced">
+                  <div>
+                    <div class="form-section-title" style="margin-bottom: 2px;">Paramètres avancés (facultatif)</div>
+                    <div class="form-section-desc">Chiffrement et délai de connexion. Les valeurs par défaut conviennent
+                      à la plupart des serveurs.</div>
+                  </div>
+                  <span class="accordion-arrow" [class.open]="showAdvanced">›</span>
+                </div>
+
+                <div class="advanced-content" *ngIf="showAdvanced">
+                  <label class="form-checkbox-label">
+                    <input type="checkbox" [(ngModel)]="newSource.encrypt" [disabled]="testState==='running'" />
+                    <div>
+                      <strong>Chiffrer la connexion</strong>
+                      <div class="checkbox-desc">Chiffre les données échangées entre la plateforme et le serveur.</div>
+                    </div>
+                  </label>
+
+                  <label class="form-checkbox-label mt-3">
+                    <input type="checkbox" [(ngModel)]="newSource.trustServerCertificate"
+                      [disabled]="testState==='running'" />
+                    <div>
+                      <strong>Faire confiance au certificat du serveur</strong>
+                      <div class="checkbox-desc">Ignore la validation du certificat. À réserver aux serveurs dotés d’un
+                        certificat auto-signé.</div>
+                    </div>
+                  </label>
+
+                  <div class="form-group mt-3" style="max-width: 240px;">
+                    <label class="form-label">Délai de connexion (secondes)</label>
+                    <input type="number" class="form-input" [(ngModel)]="newSource.timeout" min="1" max="120"
+                      [disabled]="testState==='running'" />
+                    <span class="form-help">Temps d’attente maximal de la réponse du serveur.</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Footer du formulaire (Pages 2-5) -->
+              <div class="form-footer-bar">
+                <button type="button" class="btn btn-secondary" (click)="closeAddSource()"
+                  [disabled]="testState==='running'">
+                  Annuler
+                </button>
+
+                <div class="form-footer-status">
+                  <span *ngIf="testState==='idle'" class="text-muted text-sm">Pas encore testée</span>
+                  <span *ngIf="testState==='running'" class="text-muted text-sm">Les champs sont verrouillés pendant le
+                    test</span>
+                  <span *ngIf="testState==='success'" class="text-success text-sm fw-600">✓ Testée avec succès à
+                    l’instant</span>
+                  <span *ngIf="testState==='failed'" class="text-danger text-sm fw-600">✕ Le dernier test a
+                    échoué</span>
+                </div>
+
+                <div class="form-footer-buttons">
+                  <button type="button" class="btn btn-test-conn" (click)="runSourceTest()"
+                    [disabled]="testState==='running'">
+                    <span *ngIf="testState==='running'" class="spinner-inline"></span>
+                    <span *ngIf="testState!=='running'">⚡</span>
+                    {{ testState==='running' ? 'Test en cours…' : 'Tester la connexion' }}
+                  </button>
+                  <button type="button" class="btn btn-primary" (click)="saveSource()"
+                    [disabled]="testState==='running' || !newSource.name || !newSource.host">
+                    Enregistrer la connexion
+                  </button>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- COLONNE DROITE : PANNEAU LATÉRAL TEST DE CONNEXION -->
+            <div class="add-source-test-col">
+              <div class="test-panel-card">
+                <div class="test-panel-title">Test de connexion</div>
+
+                <!-- État 1 : Pas encore testée (Page 2) -->
+                <div class="test-idle-state" *ngIf="testState==='idle'">
+                  <div class="test-idle-box">
+                    <div class="test-idle-icon">⚡</div>
+                    <div class="test-idle-heading">Pas encore testée</div>
+                    <p class="test-idle-text">Lancez un test pour vérifier que la plateforme peut joindre ce serveur et
+                      s’y authentifier avec ces identifiants.</p>
+                  </div>
+
+                  <p class="test-idle-info">
+                    Le test se déroule en quatre étapes : joindre le serveur, sécuriser la connexion, s’authentifier,
+                    puis ouvrir la base. Rien n’est enregistré tant que vous n’avez pas choisi <strong>Enregistrer la
+                      connexion</strong>.
+                  </p>
+                </div>
+
+                <!-- État 2 : Test en cours (Page 3) -->
+                <div class="test-running-state" *ngIf="testState==='running'">
+                  <div class="test-running-banner">
+                    <div class="spinner-inline" style="border-color:#3B82F6; border-top-color:transparent;"></div>
+                    <div>
+                      <div class="fw-600 text-sm">Test de la connexion en cours…</div>
+                      <div class="text-xs text-muted">Étape {{ testCurrentStepNum }} sur 4 · {{ testElapsedSec }} s
+                        écoulée{{ testElapsedSec > 1 ? 's' : '' }}</div>
+                    </div>
+                  </div>
+
+                  <div class="stepper-list mt-3">
+                    <div class="stepper-item" *ngFor="let st of testSteps">
+                      <div class="stepper-left">
+                        <div class="stepper-bullet" [ngClass]="{
+                          'bullet-success': st.status==='SUCCESS',
+                          'bullet-running': st.status==='RUNNING',
+                          'bullet-pending': st.status==='PENDING'
+                        }">
+                          <span *ngIf="st.status==='SUCCESS'">✓</span>
+                          <span *ngIf="st.status==='RUNNING'">↻</span>
+                          <span *ngIf="st.status==='PENDING'">○</span>
+                        </div>
+                        <div class="stepper-texts">
+                          <div class="stepper-step-title">{{ st.title }}</div>
+                          <div class="stepper-step-detail">{{ st.detail }}</div>
+                        </div>
+                      </div>
+                      <div class="stepper-badge" [ngClass]="{
+                        'badge-step-success': st.status==='SUCCESS',
+                        'badge-step-running': st.status==='RUNNING',
+                        'badge-step-pending': st.status==='PENDING'
+                      }">
+                        {{ st.statusText }}
+                      </div>
+                    </div>
+                  </div>
+
+                  <p class="test-running-info">
+                    Le test prend généralement quelques secondes. Il s’arrête au bout du délai de connexion de {{
+                    newSource.timeout }} s.
+                  </p>
+
+                  <button type="button" class="btn btn-secondary btn-cancel-test" (click)="cancelSourceTest()">
+                    Annuler le test
+                  </button>
+                </div>
+
+                <!-- État 3 : Connexion réussie (Page 4) -->
+                <div class="test-success-state" *ngIf="testState==='success'">
+                  <div class="test-success-banner">
+                    <div class="success-banner-circle">✓</div>
+                    <div>
+                      <div class="fw-700 text-sm">Connexion réussie</div>
+                      <div class="text-xs text-muted">{{ testResult?.message }}</div>
+                    </div>
+                  </div>
+
+                  <div class="stepper-list mt-3">
+                    <div class="stepper-item" *ngFor="let st of testSteps">
+                      <div class="stepper-left">
+                        <div class="stepper-bullet bullet-success">✓</div>
+                        <div class="stepper-texts">
+                          <div class="stepper-step-title">{{ st.title }}</div>
+                          <div class="stepper-step-detail">{{ st.detail }}</div>
+                        </div>
+                      </div>
+                      <div class="stepper-badge badge-step-success">Réussi</div>
+                    </div>
+                  </div>
+
+                  <div class="test-metrics-grid mt-3">
+                    <div class="metric-row">
+                      <span class="metric-label">Version du serveur</span>
+                      <span class="metric-value">{{ testResult?.serverVersion || newSource.type }}</span>
+                    </div>
+                    <div class="metric-row">
+                      <span class="metric-label">Temps de réponse</span>
+                      <span class="metric-value text-mono">{{ testResult?.responseTimeMs || 28 }} ms</span>
+                    </div>
+                    <div class="metric-row">
+                      <span class="metric-label">Testée le</span>
+                      <span class="metric-value">{{ testResult?.testedAt || 'À l\'instant' }}</span>
+                    </div>
+                  </div>
+
+                  <p class="test-success-hint">
+                    Enregistrez la connexion pour l’ajouter à Data Sources.
+                  </p>
+                </div>
+
+                <!-- État 4 : Échec de la connexion (Page 5) -->
+                <div class="test-failed-state" *ngIf="testState==='failed'">
+                  <div class="test-failed-banner">
+                    <div class="failed-banner-circle">✕</div>
+                    <div>
+                      <div class="fw-700 text-sm">{{ testResult?.title || 'Échec de la connexion' }}</div>
+                      <div class="text-xs text-muted">{{ testResult?.message }}</div>
+                    </div>
+                  </div>
+
+                  <div class="stepper-list mt-3">
+                    <div class="stepper-item" *ngFor="let st of testSteps">
+                      <div class="stepper-left">
+                        <div class="stepper-bullet" [ngClass]="{
+                          'bullet-success': st.status==='SUCCESS',
+                          'bullet-failed': st.status==='FAILED',
+                          'bullet-skipped': st.status==='SKIPPED'
+                        }">
+                          <span *ngIf="st.status==='SUCCESS'">✓</span>
+                          <span *ngIf="st.status==='FAILED'">✕</span>
+                          <span *ngIf="st.status==='SKIPPED'">—</span>
+                        </div>
+                        <div class="stepper-texts">
+                          <div class="stepper-step-title">{{ st.title }}</div>
+                          <div class="stepper-step-detail">{{ st.detail }}</div>
+                          <div class="stepper-step-error" *ngIf="st.errorDetail">{{ st.errorDetail }}</div>
+                        </div>
+                      </div>
+                      <div class="stepper-badge" [ngClass]="{
+                        'badge-step-success': st.status==='SUCCESS',
+                        'badge-step-failed': st.status==='FAILED',
+                        'badge-step-skipped': st.status==='SKIPPED'
+                      }">
+                        {{ st.statusText }}
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- À vérifier (Page 5) -->
+                  <div class="troubleshoot-box mt-3" *ngIf="testResult?.suggestions?.length">
+                    <div class="troubleshoot-title">À vérifier</div>
+                    <ul class="troubleshoot-list">
+                      <li *ngFor="let sug of testResult.suggestions">{{ sug }}</li>
+                    </ul>
+                  </div>
+
+                  <!-- Détails techniques (Page 5) -->
+                  <div class="technical-details-box mt-3" *ngIf="testResult?.technicalDetails">
+                    <div class="technical-details-title">Détails techniques</div>
+                    <pre class="technical-details-code">{{ testResult.technicalDetails }}</pre>
+                  </div>
+
+                  <button type="button" class="btn btn-secondary btn-retry-test mt-3" (click)="runSourceTest()">
+                    ⚡ Tester à nouveau
+                  </button>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- =========================================================
+             VUE 3 : EXPLORATEUR DE TABLES (SOURCE EXPLORER)
+             ========================================================= -->
+        <div class="tables-view" *ngIf="explorerSubTab==='tables'">
+
+          <div class="ds-header">
+            <div>
+              <h1 class="ds-title">Source Explorer</h1>
+              <p class="ds-subtitle">Explorez les schémas, les tables et exécutez vos requêtes sur la source
+                sélectionnée.</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <button class="ds-btn-secondary" *ngIf="!isSgbdDisconnected(selectedSgbd)"
+                style="color:#DC2626; border-color:#FECACA; background:#FEF2F2;" (click)="disconnectCurrentSgbd()"
+                title="Fermer les connexions actives vers cette base">
+                ⊘ Déconnecter cette base
+              </button>
+              <button class="btn-add-source-main" *ngIf="isSgbdDisconnected(selectedSgbd)"
+                (click)="openAuthModal(getSgbdSource(selectedSgbd), 'explore')"
+                title="Saisir les identifiants pour se connecter">
+                🔓 S'authentifier et Reconnecter
+              </button>
+              <button class="ds-btn-secondary" (click)="explorerSubTab='sources'">
+                ‹ Revenir aux Data Sources
+              </button>
+            </div>
+          </div>
+
+          <!-- SGBD Switcher -->
+          <div class="form-section-card" style="margin-bottom: 20px; padding: 14px 18px;">
+            <div
+              style="font-size: 12px; font-weight: 600; color: #64748B; text-transform: uppercase; margin-bottom: 8px;">
+              Source de données active</div>
+            <div class="ds-filter-pills">
+              <button class="ds-pill" [class.active]="selectedSgbd==='sqlserver'"
+                (click)="onSelectSgbdClick('sqlserver')">
+                Microsoft SQL Server 2022
+                <span *ngIf="isSgbdDisconnected('sqlserver')" class="sgbd-pill-status disconnected">⊘ Déconnectée</span>
+              </button>
+              <button class="ds-pill" [class.active]="selectedSgbd==='postgres'"
+                (click)="onSelectSgbdClick('postgres')">
+                PostgreSQL 16
+                <span *ngIf="isSgbdDisconnected('postgres')" class="sgbd-pill-status disconnected">⊘ Déconnectée</span>
+              </button>
+              <button class="ds-pill" [class.active]="selectedSgbd==='mariadb'" (click)="onSelectSgbdClick('mariadb')">
+                MariaDB 11
+                <span *ngIf="isSgbdDisconnected('mariadb')" class="sgbd-pill-status disconnected">⊘ Déconnectée</span>
+              </button>
+              <button class="ds-pill" [class.active]="selectedSgbd==='trino'" (click)="onSelectSgbdClick('trino')">
+                Trino 444 (Ceph S3 & Iceberg)
+                <span *ngIf="isSgbdDisconnected('trino')" class="sgbd-pill-status disconnected">⊘ Déconnectée</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Carte d'état Déconnecté / Verrouillé -->
+          <div class="form-section-card" *ngIf="isSgbdDisconnected(selectedSgbd)"
+            style="margin-bottom: 24px; padding: 36px 24px; text-align: center; border: 1.5px dashed #CBD5E1; background: #F8FAFC;">
+            <div
+              style="width: 48px; height: 48px; border-radius: 50%; background: #FEF2F2; color: #DC2626; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 14px;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </div>
+            <h3 style="font-size: 16px; font-weight: 700; color: #0F172A; margin-bottom: 6px;">
+              Base de données déconnectée — {{ getSgbdDisplayName(selectedSgbd) }}
+            </h3>
+            <p style="font-size: 13px; color: #64748B; max-width: 520px; margin: 0 auto 20px auto; line-height: 1.5;">
+              La session avec ce serveur est actuellement fermée. Pour explorer les bases de données, catalogues et
+              tables, veuillez renseigner vos identifiants d'authentification.
+            </p>
+            <div style="display: flex; justify-content: center; gap: 10px;">
+              <button class="btn-add-source-main" (click)="openAuthModal(getSgbdSource(selectedSgbd), 'explore')">
+                🔓 S'authentifier et Explorer
+              </button>
+              <button class="ds-btn-secondary" (click)="explorerSubTab='sources'">
+                ‹ Revenir aux Data Sources
+              </button>
+            </div>
+          </div>
+
+          <!-- Databases -->
+          <div class="section"
+            *ngIf="!isSgbdDisconnected(selectedSgbd) && (databaseList.length > 0 || isLoadingDatabases)">
+            <div class="section-title" style="margin-bottom:10px;font-size:13px;">
+              Bases de données / Catalogues
+              <div class="loading-row" style="display:inline-flex;" *ngIf="isLoadingDatabases">
+                <div class="spinner"></div>
+              </div>
+            </div>
+            <div class="pill-group">
+              <div class="pill" *ngFor="let db of databaseList" [class.active]="selectedDatabase === (db.name || db)"
+                (click)="selectDatabase(db.name || db)">
+                {{ db.name || db }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Tables Grid -->
+          <div class="section"
+            *ngIf="!isSgbdDisconnected(selectedSgbd) && (sqlServerTables.length > 0 || isLoadingTables)">
+            <div class="section-header">
+              <div class="section-title">
+                Tables découvertes ({{ sqlServerTables.length }})
+                <div class="loading-row" style="display:inline-flex;" *ngIf="isLoadingTables">
+                  <div class="spinner"></div>
+                </div>
+              </div>
+              <div class="segmented-control">
+                <button class="seg-btn" [class.active]="sqlServerMode==='visual'" (click)="sqlServerMode='visual'">👁
+                  Mode Visuel</button>
+                <button class="seg-btn" [class.active]="sqlServerMode==='sql'" (click)="sqlServerMode='sql'">💻 Console
+                  SQL</button>
+              </div>
+            </div>
+            <div class="table-cards-grid">
+              <div class="table-card" *ngFor="let t of sqlServerTables"
+                [class.selected]="selectedTable === t.table_name" (click)="selectTable(t)" [title]="t.table_name">
+                <div class="table-card-name" [title]="t.table_name">{{ t.table_name }}</div>
+                <div class="table-card-meta">
+                  <span class="badge badge-green">{{ (t.row_count || 0).toLocaleString('fr-FR') }} lignes</span>
+                  <span class="badge badge-parquet" *ngIf="selectedSgbd==='trino'">Parquet</span>
+                </div>
+                <div style="font-size:11px;color:var(--text-muted);margin-top:6px;font-family:var(--font-mono);">{{
+                  t.schema_name || 'dbo' }}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode Visuel: Column Selector + Data -->
+          <div *ngIf="!isSgbdDisconnected(selectedSgbd) && sqlServerMode==='visual' && selectedTable">
+            <div class="columns-panel" *ngIf="selectedTableSchema.length > 0">
+              <div class="columns-panel-header">
+                <div class="columns-panel-title">Colonnes de <span class="text-mono">{{ selectedTable }}</span></div>
+                <div style="display:flex;gap:8px;">
+                  <button class="btn btn-ghost btn-sm" style="color:var(--accent-primary);"
+                    (click)="toggleSelectAllColumns()">
+                    {{ selectAllColumns ? 'Tout désélectionner' : 'Tout sélectionner' }}
+                  </button>
+                </div>
+              </div>
+              <div class="loading-row" *ngIf="isLoadingSchema">
+                <div class="spinner"></div> Chargement du schéma…
+              </div>
+              <div class="columns-pills" *ngIf="!isLoadingSchema">
+                <div class="col-pill" *ngFor="let col of selectedTableSchema"
+                  [class.selected]="selectedColumns[col.column_name]"
+                  (click)="selectedColumns[col.column_name] = !selectedColumns[col.column_name]; onColumnCheckboxChange()">
+                  <span *ngIf="selectedColumns[col.column_name]">✓</span>
+                  {{ col.column_name }}
+                  <span class="col-type">{{ col.data_type }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="data-table-wrap">
+              <div class="data-table-header">
+                <div class="data-table-title">{{ selectedDatabase }}.{{ currentSchema }}.{{ selectedTable }}</div>
+                <div class="data-table-meta">
+                  <span>{{ sqlServerTotalRows.toLocaleString('fr-FR') }} lignes totales</span>
+                  <span class="exec-chip">⚡ {{ queryExecutionTime }}ms · {{ selectedSgbd }}</span>
+                </div>
+              </div>
+
+              <div *ngIf="queryError" class="error-box" style="margin:12px;">{{ queryError }}</div>
+
+              <div class="data-table-scroll" *ngIf="!queryError">
+                <div class="loading-row" *ngIf="isLoadingQuery" style="padding:20px;">
+                  <div class="spinner spinner-lg"></div> Exécution de la requête…
+                </div>
+                <table class="data-table" *ngIf="!isLoadingQuery && queryResults.length > 0">
+                  <thead>
+                    <tr>
+                      <th *ngFor="let col of queryColumns">{{ col }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let row of queryResults">
+                      <td *ngFor="let col of queryColumns">
+                        <span class="null-pill" *ngIf="row[col] === null || row[col] === undefined">NULL</span>
+                        <span *ngIf="row[col] !== null && row[col] !== undefined">{{ row[col] }}</span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="empty-state" *ngIf="!isLoadingQuery && queryResults.length === 0">
+                  <div class="empty-icon">📭</div>
+                  <div>Aucun résultat</div>
+                </div>
+              </div>
+
+              <div class="data-table-footer">
+                <div class="pagination-info">
+                  Lignes {{ sqlServerOffset + 1 }}–{{ sqlServerOffset + queryResults.length }} sur {{
+                  sqlServerTotalRows.toLocaleString('fr-FR') }}
+                </div>
+                <div class="pagination-controls">
+                  <select class="form-select" style="width:auto;padding:4px 8px;font-size:12px;"
+                    [(ngModel)]="sqlServerLimit" (change)="sqlServerOffset=0;loadSelectedTableData()">
+                    <option [value]="25">25 lignes</option>
+                    <option [value]="50">50 lignes</option>
+                    <option [value]="100">100 lignes</option>
+                  </select>
+                  <button class="btn btn-outline btn-sm" (click)="prevPage()" [disabled]="sqlServerOffset===0">◀
+                    Précédent</button>
+                  <button class="btn btn-outline btn-sm" (click)="nextPage()"
+                    [disabled]="sqlServerOffset+sqlServerLimit>=sqlServerTotalRows">Suivant ▶</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode SQL -->
+          <div *ngIf="!isSgbdDisconnected(selectedSgbd) && sqlServerMode==='sql'">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">💻 Console SQL — {{ selectedSgbd | uppercase }}</div>
+                <button class="btn btn-primary btn-sm" (click)="executeCustomSqlServerQuery()"
+                  [disabled]="isLoadingQuery">
+                  <span *ngIf="isLoadingQuery" class="spinner"></span>
+                  ▶ Exécuter
+                </button>
+              </div>
+              <div class="card-body">
+                <textarea class="sql-editor" [(ngModel)]="sqlServerDirectQuery" rows="6"></textarea>
+                <div *ngIf="queryError" class="error-box" style="margin-top:12px;">{{ queryError }}</div>
+                <div class="data-table-wrap" *ngIf="queryResults.length > 0" style="margin-top:14px;">
+                  <div class="data-table-header">
+                    <div class="data-table-title">Résultats</div>
+                    <div class="data-table-meta">
+                      <span>{{ queryResults.length }} lignes</span>
+                      <span class="exec-chip">⚡ {{ queryExecutionTime }}ms</span>
+                    </div>
+                  </div>
+                  <div class="data-table-scroll">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th *ngFor="let col of queryColumns">{{ col }}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let row of queryResults">
+                          <td *ngFor="let col of queryColumns">
+                            <span class="null-pill" *ngIf="row[col] === null || row[col] === undefined">NULL</span>
+                            <span *ngIf="row[col] !== null && row[col] !== undefined">{{ row[col] }}</span>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========== PIPELINE ETL =========== -->
+      <!-- =========== PIPELINE ETL & INGESTION (STORAGE JOBS) =========== -->
+      <div *ngIf="activeTab==='ingestion'">
+        <div class="ds-header">
+          <div>
+            <h1 class="ds-title">Storage Jobs</h1>
+            <p class="ds-subtitle">Orchestration des flux d'ingestion multimodaux (SQL Server, PostgreSQL, MariaDB) vers
+              Ceph S3 Parquet et synchronisation du Metastore.</p>
+          </div>
+        </div>
+
+        <div class="row">
+          <!-- Left: Config -->
+          <div class="col-4">
+            <div class="form-section-card">
+              <div class="form-section-title" style="margin-bottom:16px;">⚙️ Configuration du job</div>
+
+              <!-- Choix du SGBD Source -->
+              <div class="form-section">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                  <label class="form-label" style="margin-bottom:0;">SGBD Source</label>
+                  <span class="ds-status-badge"
+                    [ngClass]="isSgbdConnected(ingestSgbd) ? 'status-connected' : 'status-disconnected'"
+                    style="font-size:11px; padding:2px 8px;">
+                    {{ isSgbdConnected(ingestSgbd) ? '✓ Connecté' : '⊘ Déconnecté' }}
+                  </span>
+                </div>
+                <select class="form-input" [(ngModel)]="ingestSgbd" (ngModelChange)="onIngestSgbdChange($event)">
+                  <option *ngFor="let s of ingestSgbdList" [value]="s.id">
+                    {{ s.icon }} {{ s.name }} ({{ s.database }})
+                  </option>
+                </select>
+
+                <!-- Alerte si SGBD Déconnecté -->
+                <div *ngIf="!isSgbdConnected(ingestSgbd)"
+                  style="margin-top:8px; padding:10px 12px; background:#FEF2F2; border:1px solid #FEE2E2; border-radius:8px; font-size:12px; color:#991B1B; display:flex; justify-content:space-between; align-items:center;">
+                  <div>
+                    <strong style="display:block; font-weight:600;">🔒 SGBD déconnecté</strong>
+                    <span>Connexion requise pour extraire les données.</span>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-outline-danger"
+                    style="font-size:11px; padding:4px 10px; font-weight:600; cursor:pointer;"
+                    (click)="connectIngestSgbd()">
+                    ⚡ Se connecter
+                  </button>
+                </div>
+              </div>
+
+              <!-- Table source dynamique selon le SGBD -->
+              <div class="form-section">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                  <label class="form-label" style="margin-bottom:0;">Table source</label>
+                  <span *ngIf="isLoadingIngestTables" style="font-size:11px; color:#64748B;">Chargement…</span>
+                  <span *ngIf="!isLoadingIngestTables && ingestTableOptions.length > 0"
+                    style="font-size:11px; color:#64748B;">{{ ingestTableOptions.length }} table(s)</span>
+                </div>
+                <select class="form-input" [(ngModel)]="ingestTable" (ngModelChange)="onIngestTableChange($event)"
+                  [disabled]="isLoadingIngestTables">
+                  <option *ngFor="let t of ingestTableOptions" [value]="t.name">
+                    {{ t.schema ? t.schema + '.' : '' }}{{ t.name }} {{ t.rowCount ? '(' + (t.rowCount | number) + '
+                    lignes)' : '' }}
+                  </option>
+                </select>
+              </div>
+
+              <div class="form-section">
+                <label class="form-label">Taille du lot (batch size)</label>
+                <input type="number" class="form-input" [(ngModel)]="ingestBatchSize" min="1000" max="50000"
+                  step="1000">
+                <div class="form-hint">{{ estimatedBatches }} batchs estimés pour cette table</div>
+              </div>
+
+              <div class="form-section">
+                <label class="form-label">Colonne d'ordonnancement</label>
+                <input type="text" class="form-input" [(ngModel)]="ingestOrderBy"
+                  placeholder="Détection automatique (clé primaire)">
+              </div>
+
+              <div class="form-section">
+                <label class="form-label">Stratégie de partitionnement</label>
+                <div class="partition-cards">
+                  <div class="partition-card" [class.selected]="ingestPartitionBy === currentPartitionColumn"
+                    (click)="ingestPartitionBy = currentPartitionColumn">
+                    <div class="partition-card-title">🏷️ Hive Column</div>
+                    <div class="partition-card-example">{{ currentPartitionColumn }}=.../</div>
+                  </div>
+                  <div class="partition-card" [class.selected]="ingestPartitionBy==='ingest_date'"
+                    (click)="ingestPartitionBy='ingest_date'">
+                    <div class="partition-card-title">📅 Par Date</div>
+                    <div class="partition-card-example">ingest_date=2026-11/</div>
+                  </div>
+                  <div class="partition-card" [class.selected]="ingestPartitionBy==='none'"
+                    (click)="ingestPartitionBy='none'">
+                    <div class="partition-card-title">📄 Direct</div>
+                    <div class="partition-card-example">part_001.parquet</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-section">
+                <label class="form-label">Bucket Ceph S3</label>
+                <input type="text" class="form-input" [(ngModel)]="ingestBucket" placeholder="storage-bucket">
+              </div>
+
+              <div *ngIf="ingestionError" class="error-box">{{ ingestionError }}</div>
+              <div *ngIf="ingestionResult" class="ingest-success-box">
+                <div style="font-weight:600;color:#16A34A;margin-bottom:4px;">✓ Ingestion terminée avec succès</div>
+                <div style="font-size:12px;color:#374151;">
+                  {{ (ingestionResult.total_rows || 0).toLocaleString('fr-FR') }} lignes ·
+                  {{ ingestionResult.duration_seconds?.toFixed(1) }}s ·
+                  {{ ((ingestionResult.total_parquet_bytes || 0)/1048576).toFixed(1) }} Mo
+                </div>
+              </div>
+
+              <button class="btn-add-source-main" style="width:100%;margin-top:4px;cursor:pointer;"
+                (click)="startIngestion()" [disabled]="isIngesting"
+                [style.background]="!isSgbdConnected(ingestSgbd) ? '#991B1B' : ''"
+                [style.border-color]="!isSgbdConnected(ingestSgbd) ? '#7F1D1D' : ''">
+                <span *ngIf="isIngesting" class="spinner"></span>
+                <span *ngIf="!isIngesting && !isSgbdConnected(ingestSgbd)">🔒 SGBD déconnecté — Cliquez pour vous
+                  authentifier</span>
+                <span *ngIf="!isIngesting && isSgbdConnected(ingestSgbd)">▶ Démarrer l'ingestion vers Ceph S3</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: History -->
+          <div class="col-8">
+            <!-- History -->
+            <div class="form-section-card" style="padding:0;overflow:hidden;">
+              <div class="ov-card-hdr">
+                <span class="form-section-title" style="font-size:14px;">📋 Historique des jobs</span>
+                <button class="ds-btn-secondary" (click)="fetchIngestionHistory()">🔄 Actualiser</button>
+              </div>
+              <div style="padding:0;">
+                <div class="loading-row" *ngIf="isLoadingHistory" style="padding:16px;">
+                  <div class="spinner"></div>
+                </div>
+                <table class="ds-table" *ngIf="!isLoadingHistory && ingestionHistory.length > 0">
+                  <thead>
+                    <tr>
+                      <th>Job ID</th>
+                      <th>Table</th>
+                      <th>Statut</th>
+                      <th>Lignes</th>
+                      <th>Durée</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let job of ingestionHistory">
+                      <td style="font-family:var(--font-mono);font-size:10px;color:#64748B;">{{ job.job_id | slice:0:24
+                        }}…</td>
+                      <td><span class="ds-db-badge">{{ job.table_name }}</span></td>
+                      <td>
+                        <span class="ds-status-badge" [class.status-connected]="job.status==='SUCCESS'"
+                          [class.status-error]="job.status==='ERROR'"
+                          [class.status-untested]="job.status==='RUNNING'">{{ job.status }}</span>
+                      </td>
+                      <td style="color:#1E293B;font-size:13px;">{{ (job.total_rows || 0).toLocaleString('fr-FR') }}</td>
+                      <td style="color:#1E293B;font-size:13px;">{{ job.duration_seconds?.toFixed(1) }}s</td>
+                      <td><button class="ds-btn-secondary" style="padding:5px 10px;font-size:12px;"
+                          *ngIf="job.transformations" (click)="openLineageDrawer(job)">🔍</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="ds-empty-state" *ngIf="!isLoadingHistory && ingestionHistory.length === 0">
+                  <div style="font-size:28px;margin-bottom:8px;">📋</div>
+                  <div>Aucun historique.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========== CEPH S3 BROWSER (STORAGE) =========== -->
+      <div *ngIf="activeTab==='s3browser'">
+        <div class="ds-header">
+          <div>
+            <h1 class="ds-title">Storage</h1>
+            <p class="ds-subtitle">Explorez les compartiments Ceph S3 et fichiers dans le bucket <span
+                class="ds-db-badge">{{ s3Bucket }}/{{ s3Prefix || '(racine)' }}</span></p>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button class="ds-btn-secondary" (click)="fetchS3Files()">🔄 Rafraîchir</button>
+          </div>
+        </div>
+
+        <!-- Sélecteur & Explorateur de Préfixe S3 -->
+        <div class="form-section-card" style="margin-bottom:16px; padding:14px 18px;">
+          <div style="font-size:12px; font-weight:600; color:#64748B; text-transform:uppercase; margin-bottom:10px;">
+            Préfixe / Dossier dans Ceph S3
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+            <div class="ds-filter-pills" style="margin-bottom:0;">
+              <button class="ds-pill" [class.active]="s3Prefix===''" (click)="fetchS3Files('')">
+                📁 Tout le bucket (s3://{{ s3Bucket }}/)
+              </button>
+              <button class="ds-pill" [class.active]="s3Prefix==='datalake/'" (click)="fetchS3Files('datalake/')">
+                📦 Data Lake Parquet (datalake/)
+              </button>
+              <button class="ds-pill" [class.active]="s3Prefix==='iceberg/'" (click)="fetchS3Files('iceberg/')">
+                🧊 Tables Apache Iceberg (iceberg/)
+              </button>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:8px; min-width:300px;">
+              <input type="text" class="form-input" style="padding:6px 12px; font-size:12.5px;" [(ngModel)]="s3Prefix"
+                (keyup.enter)="fetchS3Files()" placeholder="Préfixe (ex: iceberg/ ou datalake/)" />
+              <button class="btn-add-source-main" style="padding:6px 14px; font-size:12.5px; white-space:nowrap;"
+                (click)="fetchS3Files()">
+                🔍 Explorer
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section-card" style="padding:0;overflow:hidden;">
+          <div class="ov-card-hdr">
+            <span class="form-section-title" style="font-size:14px;">📂 Fichiers dans Ceph S3 ({{ s3Files.length }}
+              objets trouvés)</span>
+          </div>
+          <div>
+            <div class="loading-row" *ngIf="isLoadingS3Files"
+              style="padding:16px;display:flex;align-items:center;gap:8px;">
+              <div class="spinner"></div> Chargement…
+            </div>
+            <table class="ds-table" *ngIf="!isLoadingS3Files && s3Files.length > 0">
+              <thead>
+                <tr>
+                  <th>Chemin S3</th>
+                  <th>Taille</th>
+                  <th>Dernière modif.</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let f of s3Files">
+                  <td style="font-family:var(--font-mono);font-size:11.5px;color:#0F172A;">{{ f.key }}</td>
+                  <td><span class="ds-db-badge">{{ f.size_bytes ? (f.size_bytes/1024).toFixed(0) + ' Ko' : '—' }}</span>
+                  </td>
+                  <td style="font-size:12px;color:#64748B;">{{ f.last_modified | slice:0:16 }}</td>
+                  <td><button class="ds-btn-secondary" style="font-size:12px;padding:5px 12px;"
+                      (click)="previewParquet(f.key)">👁 Aperçu</button></td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="ds-empty-state" *ngIf="!isLoadingS3Files && s3Files.length === 0">
+              <div style="font-size:28px;margin-bottom:8px;">🪣</div>
+              <div>Aucun fichier trouvé dans le Data Lake.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Parquet Preview -->
+        <div class="form-section-card" style="margin-top:16px;padding:0;overflow:hidden;"
+          *ngIf="selectedParquetPreview || isLoadingParquetPreview || parquetPreviewError">
+          <div class="ov-card-hdr">
+            <span class="form-section-title" style="font-size:14px;">📄 Aperçu Parquet</span>
+            <button class="ds-btn-ghost" (click)="closeParquetPreview()">✕ Fermer</button>
+          </div>
+          <div style="padding:16px;">
+            <div class="loading-row" *ngIf="isLoadingParquetPreview" style="display:flex;align-items:center;gap:8px;">
+              <div class="spinner"></div> Lecture du fichier Parquet…
+            </div>
+            <div class="error-box" *ngIf="parquetPreviewError">{{ parquetPreviewError }}</div>
+            <div *ngIf="selectedParquetPreview">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+                <span class="ds-db-badge">{{ selectedParquetPreview.total_rows }} lignes</span>
+                <span class="ds-db-badge">{{ selectedParquetPreview.columns?.length }} colonnes</span>
+                <span class="ds-db-badge" style="background:#F0FDF4;border-color:#BBF7D0;color:#16A34A;">Apache
+                  Parquet</span>
+              </div>
+              <div class="data-table-scroll">
+                <table class="ds-table" *ngIf="selectedParquetPreview.preview?.length > 0">
+                  <thead>
+                    <tr>
+                      <th *ngFor="let col of selectedParquetPreview.columns">{{ col }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let row of selectedParquetPreview.preview">
+                      <td *ngFor="let col of selectedParquetPreview.columns">
+                        <span class="null-pill" *ngIf="row[col] === null">NULL</span>
+                        <span *ngIf="row[col] !== null">{{ row[col] }}</span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========== CONSOLE SQL FÉDÉRÉE =========== -->
+      <div *ngIf="activeTab==='console'">
+        <div class="ds-header">
+          <div>
+            <h1 class="ds-title">Console SQL</h1>
+            <p class="ds-subtitle">Exécutez des requêtes SQL multi-sources via le moteur Trino (PostgreSQL, SQL Server,
+              Ceph S3 Parquet).</p>
+          </div>
+        </div>
+
+        <div class="form-section-card" style="padding:0;overflow:hidden;">
+          <div class="ov-card-hdr">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="form-section-title" style="font-size:14px;">💬 Requête Trino — Multi-sources</span>
+              <span class="ds-db-badge" style="background:#EEF2FF;border-color:#C7D2FE;color:#4F46E5;">⚡ Trino
+                444</span>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="ds-btn-secondary" style="font-size:12px;" (click)="loadCephParquetQueryConsole()">📦
+                Exemple Parquet S3</button>
+              <button class="ds-btn-secondary" style="font-size:12px;" (click)="loadCrossQueryConsole()">🔗 Exemple
+                Fédéré</button>
+              <button class="ds-btn-secondary" style="font-size:12px;" (click)="loadIcebergFilesQueryConsole()">🧊
+                Exemple Apache Iceberg</button>
+              <button class="btn-add-source-main" style="font-size:12px;padding:8px 16px;"
+                (click)="executeCustomQuery()" [disabled]="isLoadingQuery">
+                <span *ngIf="isLoadingQuery" class="spinner"></span> ▶ Exécuter
+              </button>
+            </div>
+          </div>
+          <div style="padding:16px;">
+            <textarea class="sql-editor" [(ngModel)]="customQuery" rows="8" style="margin-bottom:12px;"></textarea>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+              <span class="ds-db-badge">iceberg</span>
+              <span class="ds-db-badge">ceph</span>
+              <span class="ds-db-badge">postgres</span>
+              <span class="ds-db-badge">mariadb</span>
+              <span class="ds-db-badge">sqlserver</span>
+            </div>
+            <div *ngIf="queryError" class="error-box">{{ queryError }}</div>
+            <div *ngIf="queryResults.length > 0 && !queryError">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                <span class="form-section-title" style="font-size:13.5px;">Résultats</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="ds-db-badge">{{ queryResults.length }} lignes</span>
+                  <span class="ds-db-badge" style="background:#EEF2FF;border-color:#C7D2FE;color:#4F46E5;">⚡ {{
+                    queryExecutionTime }}ms · Trino Federated</span>
+                </div>
+              </div>
+              <div class="data-table-scroll">
+                <table class="ds-table">
+                  <thead>
+                    <tr>
+                      <th *ngFor="let col of queryColumns">{{ col }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let row of queryResults">
+                      <td *ngFor="let col of queryColumns">
+                        <span class="null-pill" *ngIf="row[col] === null || row[col] === undefined">NULL</span>
+                        <span *ngIf="row[col] !== null && row[col] !== undefined">{{ row[col] }}</span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========== AUDIT & LINÉAGE =========== -->
+      <!-- =========== AUDIT & LINÉAGE =========== -->
+      <div *ngIf="activeTab==='audit'">
+        <div class="ds-header">
+          <div>
+            <h1 class="ds-title">Audit &amp; Linéage des Données</h1>
+            <p class="ds-subtitle">Historique complet des jobs d'ingestion et matrice de transformation des colonnes.
+            </p>
+          </div>
+          <button class="ds-btn-secondary" (click)="fetchIngestionHistory()">🔄 Actualiser</button>
+        </div>
+
+        <div class="form-section-card" style="padding:0;overflow:hidden;">
+          <div class="ov-card-hdr">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="form-section-title" style="font-size:14px;">📋 Tous les jobs d'ingestion</span>
+            </div>
+          </div>
+          <div>
+            <div class="loading-row" *ngIf="isLoadingHistory" style="padding:16px;">
+              <div class="spinner"></div>
+            </div>
+            <table class="ds-table" *ngIf="!isLoadingHistory && ingestionHistory.length > 0">
+              <thead>
+                <tr>
+                  <th>Job ID</th>
+                  <th>Table</th>
+                  <th>Statut</th>
+                  <th>Lignes</th>
+                  <th>Parquet (Mo)</th>
+                  <th>Durée (s)</th>
+                  <th>Partition</th>
+                  <th>Début</th>
+                  <th>Linéage</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let job of ingestionHistory">
+                  <td style="font-family:var(--font-mono);font-size:10px;color:#64748B;">{{ job.job_id }}</td>
+                  <td><span class="ds-db-badge">{{ job.table_name }}</span></td>
+                  <td>
+                    <span class="ds-status-badge" [class.status-connected]="job.status==='SUCCESS'"
+                      [class.status-error]="job.status==='ERROR'" [class.status-untested]="job.status==='RUNNING'">
+                      {{ job.status === 'SUCCESS' ? '✓ Succès' : job.status === 'ERROR' ? '✗ Erreur' : '⏳ ' + job.status
+                      }}
+                    </span>
+                  </td>
+                  <td style="font-size:13px;color:#1E293B;font-weight:500;">{{
+                    (job.total_rows||0).toLocaleString('fr-FR') }}</td>
+                  <td style="font-size:13px;color:#1E293B;">{{ job.total_parquet_bytes ?
+                    (job.total_parquet_bytes/1048576).toFixed(1) : '—' }}</td>
+                  <td style="font-size:13px;color:#1E293B;">{{ job.duration_seconds?.toFixed(1) || '—' }}</td>
+                  <td><span class="ds-db-badge" *ngIf="job.partition_by">{{ job.partition_by }}</span></td>
+                  <td style="font-size:11px;color:#64748B;">{{ job.start_time | slice:0:16 }}</td>
+                  <td><button class="ds-btn-secondary" style="font-size:12px;padding:5px 10px;"
+                      *ngIf="job.transformations" (click)="openLineageDrawer(job)">🔍 Inspecter</button></td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="ds-empty-state" *ngIf="!isLoadingHistory && ingestionHistory.length === 0">
+              <div style="font-size:28px;margin-bottom:8px;">🔍</div>
+              <div>Aucun historique disponible.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /page-area -->
+  </div><!-- /main-content -->
+</div><!-- /app-layout -->
+
+<!-- ===== LINEAGE DRAWER ===== -->
+<div class="drawer-overlay" *ngIf="showLineageDrawer" (click)="closeLineageDrawer()">
+  <div class="drawer" (click)="$event.stopPropagation()">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-title">🔍 Audit de Linéage · {{ lineageJob?.table_name }}</div>
+        <div class="drawer-subtitle">{{ lineageJob?.job_id }}</div>
+      </div>
+      <button class="drawer-close" (click)="closeLineageDrawer()">✕</button>
+    </div>
+    <div class="drawer-body" *ngIf="lineageJob">
+      <!-- Summary Chips -->
+      <div class="pill-group" style="margin-bottom:16px;">
+        <span class="badge" [class.badge-success]="lineageJob.status==='SUCCESS'">{{ lineageJob.status }}</span>
+        <span class="badge badge-green">{{ (lineageJob.total_rows||0).toLocaleString('fr-FR') }} lignes</span>
+        <span class="badge badge-parquet">Snappy -70%</span>
+        <span class="badge badge-info" *ngIf="lineageJob.partition_by">{{ lineageJob.partition_by }}</span>
+        <span class="badge badge-gray">{{ lineageJob.duration_seconds?.toFixed(1) }}s</span>
+      </div>
+
+      <!-- Transformation Summary -->
+      <div class="drawer-section" *ngIf="lineageJob.transformations">
+        <div class="drawer-section-title">Résumé des transformations</div>
+        <div class="row" style="gap:10px;margin-bottom:12px;">
+          <div
+            style="flex:1;background:var(--success-bg);border:1px solid var(--accent-mint);border-radius:8px;padding:10px;">
+            <div style="font-size:10px;font-weight:600;color:var(--text-muted);text-transform:uppercase;">Format</div>
+            <div style="font-size:13px;font-weight:600;color:var(--accent-primary);margin-top:3px;">Apache Parquet</div>
+          </div>
+          <div
+            style="flex:1;background:var(--success-bg);border:1px solid var(--accent-mint);border-radius:8px;padding:10px;">
+            <div style="font-size:10px;font-weight:600;color:var(--text-muted);text-transform:uppercase;">Compression
+            </div>
+            <div style="font-size:13px;font-weight:600;color:var(--accent-primary);margin-top:3px;">Snappy (~70%)</div>
+          </div>
+          <div
+            style="flex:1;background:var(--success-bg);border:1px solid var(--accent-mint);border-radius:8px;padding:10px;">
+            <div style="font-size:10px;font-weight:600;color:var(--text-muted);text-transform:uppercase;">
+              Partitionnement</div>
+            <div style="font-size:13px;font-weight:600;color:var(--accent-primary);margin-top:3px;">{{
+              lineageJob.transformations?.partitioning?.strategy || 'ingest_date' }}</div>
+          </div>
+        </div>
+
+        <!-- Column Matrix -->
+        <div class="drawer-section-title">Matrice de transformation des colonnes</div>
+        <div style="overflow-x:auto;">
+          <table class="lineage-table" *ngIf="lineageJob.transformations?.columns?.length > 0">
+            <thead>
+              <tr>
+                <th>Colonne</th>
+                <th>SQL Server</th>
+                <th>PyArrow</th>
+                <th>Trino</th>
+                <th>Règle de nettoyage</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let col of lineageJob.transformations.columns">
+                <td style="font-weight:600;color:var(--text-primary);">{{ col.column }}</td>
+                <td>{{ col.source_sql_type }}</td>
+                <td>{{ col.target_parquet_type }}</td>
+                <td>{{ col.target_trino_type }}</td>
+                <td style="max-width:200px;white-space:normal;font-size:10px;">{{ col.rule }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Quality Checklist -->
+        <div class="drawer-section-title" style="margin-top:16px;">Règles de qualité appliquées</div>
+        <div class="check-list">
+          <div class="check-item" *ngFor="let rule of lineageJob.transformations?.cleaning_rules">{{ rule }}</div>
+        </div>
+      </div>
+
+      <!-- Batch Details -->
+      <div class="drawer-section" *ngIf="lineageJob.batches?.length > 0">
+        <div class="drawer-section-title">Fichiers Parquet générés ({{ lineageJob.batches.length }} batchs)</div>
+        <div style="display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto;">
+          <div *ngFor="let b of lineageJob.batches"
+            style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--bg-secondary);border-radius:6px;font-size:11px;font-family:var(--font-mono);">
+            <span>📄</span>
+            <span
+              style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-secondary);">{{
+              b.s3_key }}</span>
+            <span class="badge badge-green">{{ (b.rows||0).toLocaleString() }} lignes</span>
+            <span style="color:var(--text-muted);">{{ b.size_bytes ? (b.size_bytes/1024).toFixed(0) + ' Ko' : ''
+              }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <!-- Modal d'authentification autonome et découplée -->
+  <app-auth-modal
+    [show]="showAuthModal"
+    [source]="authModalSource"
+    [action]="authModalAction"
+    [pendingSwitchSgbd]="pendingSwitchSgbd"
+    (close)="closeAuthModal()"
+    (authSuccess)="handleAuthModalSuccess($event)">
+  </app-auth-modal>
